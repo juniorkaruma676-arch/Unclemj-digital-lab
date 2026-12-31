@@ -422,6 +422,32 @@
     overflow: hidden;
     border-bottom: 1px solid var(--border-blue);
   }
+  .hero { isolation:isolate; }
+  .hero-ambient {
+    position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none;
+    background:radial-gradient(ellipse at 78% 35%,rgba(0,102,255,.17),transparent 48%),linear-gradient(115deg,#fff 0%,#f0f6ff 55%,#e6f0ff 100%);
+  }
+  .hero-ambient video {
+    width:100%; height:100%; object-fit:cover; opacity:.18; filter:saturate(.8) contrast(1.08);
+  }
+  .hero-ambient::after {
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(90deg,rgba(255,255,255,.97) 0%,rgba(255,255,255,.84) 48%,rgba(240,246,255,.62) 100%),
+      radial-gradient(circle at 75% 42%,rgba(0,102,255,.16),transparent 46%);
+  }
+  .hero-grid { position:relative; z-index:1; }
+  .ambient-control {
+    display:inline-flex; align-items:center; gap:8px; padding:8px 12px; margin-top:10px;
+    color:var(--navy); background:rgba(255,255,255,.86); border:1px solid var(--border-blue);
+    border-radius:99px; font-size:12px; font-weight:800; cursor:pointer;
+  }
+  .hero-status-row { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0; }
+  .hero-status-chip { padding:7px 10px; border:1px solid rgba(0,102,255,.18); border-radius:99px;
+    background:rgba(255,255,255,.86); color:var(--navy); font-size:11px; font-weight:800; }
+  @media (prefers-reduced-motion:reduce) {
+    .logo-orbital-ring,.marquee-track,.float-card,.laptop-mockup,.phone-mockup,.btn-primary::after { animation:none!important; }
+    html { scroll-behavior:auto; }
+  }
   .hero-grid {
     display: grid;
     grid-template-columns: 1.05fr 0.95fr;
@@ -1708,6 +1734,7 @@
   <section id="view-home" class="view-section active">
     <!-- HERO -->
     <div class="hero">
+      <div class="hero-ambient" aria-hidden="true"><video id="heroAmbientVideo" autoplay muted loop playsinline preload="metadata" poster=""></video></div>
       <div class="container">
         <div class="hero-grid">
           <div>
@@ -1731,6 +1758,12 @@
                 Launch MOREAI
               </button>
             </div>
+            <div class="hero-status-row" aria-label="Business service highlights">
+              <span class="hero-status-chip">✓ Secure project milestones</span>
+              <span class="hero-status-chip">● MOREAI business automation</span>
+              <span class="hero-status-chip">✓ Global service desk</span>
+            </div>
+            <button type="button" class="ambient-control" id="ambientToggle" aria-pressed="false">Ⅱ Pause ambient video</button>
             <div class="trust-badges">
               <div class="trust-item">
                 <span class="trust-icon">
@@ -2982,34 +3015,97 @@ function updateCheckoutView() {
   `;
 }
 
-function generateInvoice() {
+let lastCreatedOrder = null;
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+async function generateInvoice() {
   if (cart.length === 0) {
-    alert('Please add at least one service to your order cart first.');
+    alert("Please add at least one service to your order cart first.");
     return;
   }
-  const t = calculateTotals();
-  const extraPromo = t.total * promoDiscount;
-  const finalTotal = t.total - extraPromo;
-  const code = 'UMJ-2026-' + Math.floor(1000 + Math.random() * 9000);
-  const box = document.getElementById('invoiceOutputBox');
-  box.style.display = 'block';
-  document.getElementById('invoiceCodeDisplay').textContent = code;
-  const name = document.getElementById('custName').value || 'Valued Client';
-  const method = CHECKOUT_METHODS.find(m => m.id === selectedPaymentMethod)?.name || 'Paynow';
-  document.getElementById('invoiceSummaryText').innerHTML = `
-    <strong>Client:</strong> ${name} • <strong>Method:</strong> ${method}<br>
-    <strong>Items:</strong> ${cart.map(c => c.name).join(', ')}<br>
-    <strong>Total:</strong> ${formatPrice(finalTotal)} (Bundle savings applied)
-  `;
-  box.dataset.orderCode = code;
+  const customerName = document.getElementById("custName").value.trim();
+  const customerContact = document.getElementById("custContact").value.trim();
+  const notes = document.getElementById("custNotes").value.trim();
+  if (!customerName || customerName.length < 2 || !customerContact || customerContact.length < 5) {
+    alert("Enter your name and a valid WhatsApp number or email address.");
+    return;
+  }
+  const button = document.querySelector("#view-checkout button[onclick='generateInvoice()']");
+  if (button) { button.disabled = true; button.textContent = "Creating order…"; }
+  try {
+    const customerEmail = customerContact.includes("@") ? customerContact : "";
+    const response = await fetch("/api/orders", {
+      method:"POST", credentials:"same-origin", headers:{"content-type":"application/json"},
+      body:JSON.stringify({
+        customerName, customerContact, customerEmail, notes,
+        promoCode:document.getElementById("promoCodeInput")?.value || "",
+        items:cart.map(item=>({id:item.id,quantity:1}))
+      })
+    });
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw new Error(data.error || "Order could not be saved.");
+    lastCreatedOrder = data.order;
+    const box = document.getElementById("invoiceOutputBox");
+    box.style.display = "block";
+    document.getElementById("invoiceCodeDisplay").textContent = data.order.orderCode;
+    document.getElementById("invoiceSummaryText").innerHTML = `
+      <strong>Client:</strong> ${escapeHTML(customerName)}<br>
+      <strong>Items:</strong> ${data.order.items.map(x=>escapeHTML(x.name)+" × "+x.quantity).join(", ")}<br>
+      <strong>Total:</strong> ${formatPrice(data.order.total)}<br>
+      <strong>${data.order.balance > 0 ? "50% Deposit Due Now / Balance on Delivery" : "Full Payment Due Now"}:</strong> ${formatPrice(data.order.dueNow)}<br>
+      <strong>Remaining Balance:</strong> ${formatPrice(data.order.balance)}<br>
+      <strong>Payment Status:</strong> Awaiting verified payment
+    `;
+    box.dataset.orderCode = data.order.orderCode;
+    let payButton = document.getElementById("startPaynowButton");
+    if (!payButton) {
+      payButton = document.createElement("button");
+      payButton.id = "startPaynowButton";
+      payButton.className = "btn-dark-tron";
+      payButton.style.cssText = "padding:9px 14px;font-size:12.5px;";
+      payButton.textContent = "Pay deposit with Paynow";
+      payButton.onclick = startPaynowPayment;
+      box.querySelector("div[style*='display:flex']").appendChild(payButton);
+    }
+    payButton.textContent = data.order.balance > 0 ? "Pay deposit with Paynow" : "Pay in full with Paynow";
+    payButton.dataset.purpose = "deposit";
+    const trackLink = document.getElementById("trackOrderLink");
+    if (trackLink) trackLink.href = "/track?code="+encodeURIComponent(data.order.orderCode);
+    box.scrollIntoView({behavior:"smooth",block:"nearest"});
+    updateCheckoutView();
+    if (typeof updateDashboardOrders === "function") updateDashboardOrders();
+  } catch (error) {
+    alert(error.message || "Unable to create the order. Please contact support.");
+  } finally {
+    if (button) { button.disabled = false; button.textContent = "Create Order & Digital Invoice"; }
+  }
+}
+async function startPaynowPayment(purpose) {
+  const order = lastCreatedOrder;
+  if (!order) { alert("Create an order before starting payment."); return; }
+  try {
+    const response = await fetch("/api/payments/paynow", {
+      method:"POST", credentials:"same-origin", headers:{"content-type":"application/json"},
+      body:JSON.stringify({orderCode:order.orderCode,purpose:purpose || "deposit"})
+    });
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw new Error(data.error || "Paynow checkout could not be started.");
+    window.location.assign(data.paymentUrl);
+  } catch (error) {
+    alert(error.message || "Paynow is unavailable. Your order remains saved as unpaid.");
+  }
 }
 
 function sendOrderToWhatsApp() {
-  const code = document.getElementById('invoiceOutputBox').dataset.orderCode || 'UMJ-2026-NEW';
-  const t = calculateTotals();
-  const items = cart.map(c => c.name).join(', ') || 'Custom Digital Solution';
-  const text = encodeURIComponent(`Hello UNCLE MJ DIGITAL LAB! I want to confirm order ${code} for: ${items}. Total approx ${formatPrice(t.total)}.`);
-  window.open(`https://wa.me/263780833935?text=${text}`, '_blank');
+  const order = lastCreatedOrder;
+  const code = order?.orderCode || document.getElementById("invoiceOutputBox").dataset.orderCode || "";
+  if (!code) { alert("Create an order first."); return; }
+  const items = order?.items?.map(x=>x.name).join(", ") || cart.map(c=>c.name).join(", ");
+  const total = order?.total ?? calculateTotals().total;
+  const due = order?.dueNow ?? total/2;
+  const message = encodeURIComponent(`Hello UNCLE MJ DIGITAL LAB. My order reference is ${code}. Services: ${items}. Total: $${Number(total).toFixed(2)}. Due now: $${Number(due).toFixed(2)}. Please confirm payment arrangements.`);
+  window.open(`https://wa.me/263780833935?text=${message}`,"_blank","noopener");
 }
 
 /* ==================== MULTI-VIEW SPA SWITCHING ==================== */
@@ -3041,28 +3137,35 @@ function sendSimMessage(text) {
   sendHeroChat();
 }
 
+const businessChatHistory = { hero:[], moreai:[] };
+function appendChatMessage(box,role,text) {
+  const node=document.createElement("div");
+  node.className="chat-msg "+(role==="user"?"user":"bot");
+  node.textContent=text;
+  box.appendChild(node);
+  box.scrollTop=box.scrollHeight;
+}
+async function sendBusinessChat(inputId,boxId,historyKey) {
+  const input=document.getElementById(inputId);
+  const box=document.getElementById(boxId);
+  const message=input.value.trim();
+  if(!message) return;
+  appendChatMessage(box,"user",message);
+  input.value="";
+  const typing=document.createElement("div");
+  typing.className="chat-msg bot";typing.textContent="Uncle MJ is checking the current service information…";box.appendChild(typing);
+  try {
+    const data=await apiJson("/api/ai/chat",{method:"POST",body:JSON.stringify({message,history:businessChatHistory[historyKey]})});
+    typing.textContent=data.reply;
+    businessChatHistory[historyKey].push({role:"user",text:message},{role:"model",text:data.reply});
+    if(businessChatHistory[historyKey].length>12) businessChatHistory[historyKey]=businessChatHistory[historyKey].slice(-12);
+  } catch(error) {
+    typing.textContent=error.message;
+  }
+  box.scrollTop=box.scrollHeight;
+}
 function sendHeroChat() {
-  const input = document.getElementById('heroChatInput');
-  const msg = input.value.trim();
-  if (!msg) return;
-  const box = document.getElementById('heroChatMessages');
-  box.innerHTML += `<div class="chat-msg user">${msg}</div>`;
-  input.value = '';
-  box.scrollTop = box.scrollHeight;
-
-  setTimeout(() => {
-    let reply = `⚡ MOREAI (${simPlatform}): Thanks for your message! We build custom digital solutions starting from $15 (MOREAI) and $79 (Landing Website). Would you like to order or speak to a specialist?`;
-    const lower = msg.toLowerCase();
-    if (lower.includes('uk') || lower.includes('virtual')) {
-      reply = `☎ MOREAI (${simPlatform}): Virtual UK numbers start from $6.99 (Zimbabwe from $4.99). Instant activation for WhatsApp, Telegram & SMS!`;
-    } else if (lower.includes('e-commerce') || lower.includes('store')) {
-      reply = `🛒 MOREAI (${simPlatform}): Our E-Commerce Online Store starts from $250 and includes EcoCash, Paynow & Card checkout. Ready in 3–5 days!`;
-    } else if (lower.includes('ecocash') || lower.includes('paynow')) {
-      reply = `💳 MOREAI (${simPlatform}): Yes! We integrate EcoCash, OneMoney, Telecash, InnBucks, ZimSwitch/ZIPIT, Visa/Mastercard, PayPal & USDT.`;
-    }
-    box.innerHTML += `<div class="chat-msg bot">${reply}</div>`;
-    box.scrollTop = box.scrollHeight;
-  }, 350);
+  return sendBusinessChat("heroChatInput","heroChatMessages","hero");
 }
 
 function setMoreaiPlatform(p) {
@@ -3080,82 +3183,29 @@ function sendMoreaiPageMsg(text) {
 }
 
 function sendMoreaiPageChat() {
-  const input = document.getElementById('moreaiPageInput');
-  const msg = input.value.trim();
-  if (!msg) return;
-  const box = document.getElementById('moreaiPageChat');
-  box.innerHTML += `<div class="chat-msg user">${msg}</div>`;
-  input.value = '';
-  box.scrollTop = box.scrollHeight;
+  return sendBusinessChat("moreaiPageInput","moreaiPageChat","moreai");
+}
 
-  setTimeout(() => {
-    let reply = `🤖 MOREAI (${moreaiPlatform}): We are open 24/7! Our packages start at $15 for Basic and $30 for Custom Brain. You can book a consultation instantly via WhatsApp or Telegram.`;
-    const low = msg.toLowerCase();
-    if (low.includes('price') || low.includes('package')) {
-      reply = `🏷 MOREAI: Landing $79 • Billing $100 • E-Commerce $250 • SaaS $399 • MOREAI Custom Brain $30. Bundle 3+ items for 15% off!`;
-    } else if (low.includes('book') || low.includes('consult')) {
-      reply = `📅 MOREAI: Great! Click "Order Custom Brain" or message us on WhatsApp +263 780 833 935 / Telegram @UNCLEMJbot to lock your slot.`;
+/* ==================== SECURE ACCOUNT SESSION ==================== */
+async function restoreAccountSession() {
+  try {
+    const data=await apiJson("/api/auth/me");
+    const user=data.user;
+    if(user.role==="admin") {
+      const badge=document.getElementById("navAccountLabel"); if(badge) badge.textContent="Admin";
     }
-    box.innerHTML += `<div class="chat-msg bot">${reply}</div>`;
-    box.scrollTop = box.scrollHeight;
-  }, 350);
-}
-
-/* ==================== ACCOUNT GOOGLE-ONLY SIGNUP ==================== */
-function switchAuthTab(mode) {
-  document.getElementById('tabNewUser').classList.toggle('active', mode === 'new');
-  document.getElementById('tabReturnUser').classList.toggle('active', mode === 'return');
-  document.getElementById('authNewFlow').style.display = mode === 'new' ? 'block' : 'none';
-  document.getElementById('authReturnFlow').style.display = mode === 'return' ? 'block' : 'none';
-}
-
-function simulateGoogleAuth() {
-  document.getElementById('googleUsernameStep').style.display = 'block';
-}
-
-function updatePassStrength(val) {
-  const fill = document.getElementById('passStrengthFill');
-  const pct = Math.min(100, val.length * 16);
-  fill.style.width = pct + '%';
-}
-
-function completeRegistration() {
-  const user = document.getElementById('regUsername').value.trim() || 'Client';
-  unlockDashboard(user);
-}
-
-function loginGoogleReturning() {
-  unlockDashboard('Google Client');
-}
-
-function loginWithUsername() {
-  const u = document.getElementById('loginUsername').value.trim() || 'Client';
-  unlockDashboard(u);
-}
-
-function unlockDashboard(username) {
-  document.getElementById('authArea').style.display = 'none';
-  document.getElementById('clientDashboardArea').style.display = 'block';
-  document.getElementById('dashUsername').textContent = username;
-  document.getElementById('navAccountLabel').textContent = username;
-  updateDashboardOrders();
-}
-
-function logoutAccount() {
-  document.getElementById('authArea').style.display = 'block';
-  document.getElementById('clientDashboardArea').style.display = 'none';
-  document.getElementById('navAccountLabel').textContent = 'Account';
-}
-
-function updateDashboardOrders() {
-  const countEl = document.getElementById('dashOrderCount');
-  const listEl = document.getElementById('dashOrdersList');
-  if (!countEl || !listEl) return;
-  countEl.textContent = cart.length;
-  if (cart.length === 0) {
-    listEl.innerHTML = 'No orders yet. Add a service from the catalog to get started.';
-  } else {
-    listEl.innerHTML = cart.map((c, i) => `<div style="padding:6px 0;border-bottom:1px solid var(--border-blue);">• <strong>${c.name}</strong> — ${formatPrice(c.price)}</div>`).join('');
+    if(!user.profileComplete) {
+      document.getElementById("googleUsernameStep").style.display="block";
+      const note=document.querySelector("#googleUsernameStep > div");
+      if(note) note.textContent="Google account verified: "+user.email+". Choose a unique username and password to finish setup.";
+      document.getElementById("authNewFlow").style.display="block";
+      document.getElementById("authArea").style.display="block";
+      document.getElementById("clientDashboardArea").style.display="none";
+      return;
+    }
+    unlockDashboard(user.username);
+  } catch {
+    // Guest browsing and guest order creation remain available.
   }
 }
 
@@ -3370,19 +3420,19 @@ function showLegalTab(tab, btn) {
   document.getElementById('legalContent').innerHTML = LEGAL_TEXTS[tab] || '';
 }
 
-function submitInquiry() {
-  const name = document.getElementById('inqName').value.trim();
-  const contact = document.getElementById('inqContact').value.trim();
-  if (!name || !contact) {
-    alert('Please enter your name and contact details.');
-    return;
-  }
-  const fb = document.getElementById('inqFeedback');
-  fb.style.display = 'block';
-  fb.textContent = '✓ Inquiry received! Our team will reply via WhatsApp or Email shortly.';
-  document.getElementById('inqName').value = '';
-  document.getElementById('inqContact').value = '';
-  document.getElementById('inqMessage').value = '';
+async function submitInquiry() {
+  const name=document.getElementById("inqName").value.trim();
+  const contact=document.getElementById("inqContact").value.trim();
+  const message=document.getElementById("inqMessage").value.trim();
+  if(name.length<2||contact.length<5||message.length<4){alert("Please enter your name, a valid contact and a short description.");return;}
+  const button=document.querySelector("#view-support button[onclick='submitInquiry()']");
+  if(button){button.disabled=true;button.textContent="Sending…";}
+  try {
+    const data=await apiJson("/api/inquiries",{method:"POST",body:JSON.stringify({name,contact,message})});
+    const fb=document.getElementById("inqFeedback");fb.style.display="block";fb.textContent=data.message;
+    document.getElementById("inqName").value="";document.getElementById("inqContact").value="";document.getElementById("inqMessage").value="";
+  } catch(error) { alert(error.message||"Unable to send inquiry."); }
+  finally { if(button){button.disabled=false;button.textContent="Send Inquiry";} }
 }
 
 function openPartnerInquiry() {
@@ -3397,6 +3447,34 @@ window.addEventListener('scroll', () => {
   document.getElementById('scrollProgress').style.width = pct + '%';
 });
 
+async function initialiseHeroVideo() {
+  const video=document.getElementById("heroAmbientVideo");
+  const toggle=document.getElementById("ambientToggle");
+  if(!video) return;
+  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const saveData=!!(navigator.connection && navigator.connection.saveData);
+  if(reduced || saveData) {
+    video.removeAttribute("autoplay");
+    if(toggle){toggle.textContent="Ambient video disabled for reduced motion/data saving";toggle.disabled=true;}
+    return;
+  }
+  try {
+    const cfg=await apiJson("/api/public-config");
+    if(cfg.heroVideoUrl) {
+      video.src=cfg.heroVideoUrl;
+      video.load();
+      await video.play().catch(()=>{});
+    } else {
+      if(toggle) toggle.textContent="Ambient video unavailable — visual fallback active";
+    }
+  } catch {
+    if(toggle) toggle.textContent="Ambient video unavailable — visual fallback active";
+  }
+  if(toggle) toggle.addEventListener("click",()=>{
+    if(video.paused){video.play().catch(()=>{});toggle.textContent="Ⅱ Pause ambient video";toggle.setAttribute("aria-pressed","false");}
+    else{video.pause();toggle.textContent="▶ Play ambient video";toggle.setAttribute("aria-pressed","true");}
+  });
+}
 /* ==================== INIT ALL ON LOAD ==================== */
 window.addEventListener('DOMContentLoaded', () => {
   initMarquee();
@@ -3412,9 +3490,10 @@ window.addEventListener('DOMContentLoaded', () => {
   initGlobe('globeCanvas', 'globePopup');
   initGlobe('globeCanvasPage', null);
   updateCartUI();
-  document.getElementById('moreaiPageChat').innerHTML = `
-    <div class="chat-msg bot">👋 Welcome to the MOREAI Dedicated Console! I can answer questions about pricing, bookings, and custom builds 24/7.</div>
-  `;
+  restoreAccountSession();
+  initialiseHeroVideo();
+  document.getElementById('moreaiPageChat').textContent = '';
+  appendChatMessage(document.getElementById('moreaiPageChat'),'bot','Welcome to the UNCLE MJ DIGITAL LAB assistant. Ask about services, pricing, bookings or support.');
 });
 </script>
 </body>
