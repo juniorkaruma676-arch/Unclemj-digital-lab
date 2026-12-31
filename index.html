@@ -4,6 +4,14 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="description" content="UNCLE MJ DIGITAL LAB builds websites, mobile apps, payment and billing systems, booking portals, AI assistants and business automations. Build • Automate • Grow." />
+<meta name="keywords" content="web development, business automation, mobile apps, Zimbabwe payments, MOREAI, virtual numbers, UNCLE MJ DIGITAL LAB" />
+<meta property="og:site_name" content="UNCLE MJ DIGITAL LAB" />
+<meta property="og:image" content="/favicon.svg" />
+<meta name="twitter:title" content="UNCLE MJ DIGITAL LAB — Build • Automate • Grow" />
+<meta name="twitter:description" content="Digital solutions built for growing businesses." />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Organization","name":"UNCLE MJ DIGITAL LAB","email":"lilmjk0fficial@gmail.com","telephone":["+263780833935","+447349704822"],"url":"https://uncjemjlabs.pages.dev","description":"Digital websites, applications, payment systems and automation services.","contactPoint":{"@type":"ContactPoint","contactType":"customer support","email":"lilmjk0fficial@gmail.com","telephone":"+263780833935"}}
+</script>
 <meta name="theme-color" content="#040B1A" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="UNCLE MJ DIGITAL LAB — Build • Automate • Grow" />
@@ -1674,6 +1682,11 @@
 <body>
 
 <div id="scrollProgress"></div>
+<div id="cookieNotice" style="position:fixed;left:16px;right:16px;bottom:16px;max-width:720px;margin:auto;background:#fff;border:1px solid rgba(0,82,204,.2);border-radius:16px;padding:16px;box-shadow:0 12px 40px rgba(4,11,26,.16);z-index:9999;display:none">
+  <strong style="color:#040B1A">Privacy preferences</strong>
+  <p style="font-size:13px;color:#475569;margin:6px 0 12px">This site uses essential session storage for sign-in and order functions. Optional analytics are not enabled by default.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="cookieEssential" class="btn-secondary" style="padding:8px 12px;font-size:12px">Essential only</button><button type="button" id="cookieAccept" class="btn-primary" style="padding:8px 12px;font-size:12px">Accept</button></div>
+</div>
 
 <!-- ANNOUNCEMENT BAR -->
 <div class="announcement-bar">
@@ -1709,6 +1722,8 @@
       <button class="nav-link" data-view="portfolio" onclick="switchView('portfolio')">Portfolio</button>
       <button class="nav-link" data-view="partners" onclick="switchView('partners')">Partners &amp; Ads</button>
       <button class="nav-link" data-view="support" onclick="switchView('support')">Support</button>
+      <a class="nav-link" href="/track" style="text-decoration:none">Track Order</a>
+      <a class="nav-link" href="/status" style="text-decoration:none">Status</a>
     </nav>
 
     <div class="nav-actions">
@@ -3475,6 +3490,45 @@ async function initialiseHeroVideo() {
     else{video.pause();toggle.textContent="▶ Play ambient video";toggle.setAttribute("aria-pressed","true");}
   });
 }
+
+function initialisePrivacyNotice() {
+  const box=document.getElementById("cookieNotice");
+  if(!box) return;
+  let choice="";
+  try { choice=localStorage.getItem("umj-privacy-choice")||""; } catch {}
+  if(!choice) box.style.display="block";
+  const save=value=>{try{localStorage.setItem("umj-privacy-choice",value);}catch{}box.style.display="none";};
+  document.getElementById("cookieEssential").addEventListener("click",()=>save("essential"));
+  document.getElementById("cookieAccept").addEventListener("click",()=>save("essential"));
+}
+async function refreshPublicCatalog() {
+  try {
+    const data=await apiJson("/api/catalog");
+    const live=data.services||[];
+    live.forEach(service=>{
+      const existing=SERVICES.find(x=>x.id===service.id);
+      if(existing){existing.name=service.name;existing.cat=service.category;existing.price=Number(service.price);existing.priceLabel=Number(service.price).toFixed(2);existing.turnaround=service.turnaround;existing.upfront=!!service.upfront;}
+      else SERVICES.push({id:service.id,name:service.name,cat:service.category,price:Number(service.price),priceLabel:Number(service.price).toFixed(2),desc:"Custom digital solution. Contact our team for a detailed scope.",deliverables:[],turnaround:service.turnaround,featured:false,upfront:!!service.upfront});
+    });
+    const activeIds=new Set(live.map(x=>x.id));
+    for(let i=SERVICES.length-1;i>=0;i--) if(!activeIds.has(SERVICES[i].id)) SERVICES.splice(i,1);
+    renderFeaturedServices();renderServicesCatalog();updateCartUI();
+  } catch(error) { console.warn("Live catalogue unavailable; keeping the current catalogue visible.",error); }
+}
+async function restorePublicRoute() {
+  const path=location.pathname;
+  if(path==="/dashboard") switchView("account");
+  const params=new URLSearchParams(location.search);
+  if(params.get("complete-profile")==="1") {
+    switchView("account");
+    document.getElementById("googleUsernameStep").style.display="block";
+  }
+  if(params.get("auth")==="unavailable") {
+    switchView("account");
+    showAuthError("Google sign-in is not configured yet. Contact support to request an account setup.");
+  }
+}
+
 /* ==================== INIT ALL ON LOAD ==================== */
 window.addEventListener('DOMContentLoaded', () => {
   initMarquee();
@@ -3491,6 +3545,9 @@ window.addEventListener('DOMContentLoaded', () => {
   initGlobe('globeCanvasPage', null);
   updateCartUI();
   restoreAccountSession();
+  initialisePrivacyNotice();
+  refreshPublicCatalog();
+  restorePublicRoute();
   initialiseHeroVideo();
   document.getElementById('moreaiPageChat').textContent = '';
   appendChatMessage(document.getElementById('moreaiPageChat'),'bot','Welcome to the UNCLE MJ DIGITAL LAB assistant. Ask about services, pricing, bookings or support.');
