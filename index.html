@@ -2406,12 +2406,12 @@
             </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:22px;">
               <div style="background:var(--ice-1);border:1px solid var(--border-blue);border-radius:14px;padding:16px;">
-                <div style="font-size:12px;font-weight:800;color:var(--royal);">REFERRAL CODE</div>
-                <div style="font-family:var(--mono-stack);font-size:18px;font-weight:900;color:var(--navy);margin:6px 0;">UMJ-REF-2026</div>
-                <div style="font-size:12px;color:var(--slate);">Share to earn partner discounts</div>
+                <div style="font-size:12px;font-weight:800;color:var(--royal);">REFERRALS</div>
+                <div style="font-size:16px;font-weight:900;color:var(--navy);margin:6px 0;">Coming soon</div>
+                <div style="font-size:12px;color:var(--slate);">Referral tracking and credits are not yet active.</div>
               </div>
               <div style="background:var(--ice-1);border:1px solid var(--border-blue);border-radius:14px;padding:16px;">
-                <div style="font-size:12px;font-weight:800;color:var(--royal);">ACTIVE ORDERS</div>
+                <div style="font-size:12px;font-weight:800;color:var(--royal);">MY ORDERS</div>
                 <div style="font-family:var(--mono-stack);font-size:22px;font-weight:900;color:var(--electric);margin:6px 0;" id="dashOrderCount">0</div>
                 <div style="font-size:12px;color:var(--slate);">Tracked in real time</div>
               </div>
@@ -2954,7 +2954,7 @@ function closeCart() {
 /* ==================== CHECKOUT PAYMENT METHODS ==================== */
 const CHECKOUT_METHODS = [
   { id: "paynow", name: "Paynow", note: "Paynow checkout is available once the merchant Integration ID and Integration Key are configured. Until then, orders are saved as unpaid and our team can provide alternative payment instructions." },
-  { id: "contact", name: "Alternative arrangement", note: "Contact UNCLE MJ DIGITAL LAB to request verified EcoCash, OneMoney, card, bank-transfer or remittance instructions for your order." }
+  
 ];
 let selectedPaymentMethod = "paynow";
 function renderPaymentMethods() {
