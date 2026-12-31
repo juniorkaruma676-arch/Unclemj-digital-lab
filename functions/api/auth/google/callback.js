@@ -25,5 +25,8 @@ export async function onRequestGet({ request, env }) {
   await env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(user.id).run();
   const session = await createSession(env,user.id);
   const target = user.username ? (user.role==="admin" ? "/admin.html" : "/") : "/?complete-profile=1";
-  return new Response(null,{status:302,headers:{Location:new URL(target,request.url).toString(),"Set-Cookie":sessionCookie(session)+", umj_oauth_state=; Path=/api/auth/google; HttpOnly; Secure; SameSite=Lax; Max-Age=0","Cache-Control":"no-store"}});
+  const headers=new Headers({Location:new URL(target,request.url).toString(),"Cache-Control":"no-store"});
+  headers.append("Set-Cookie",sessionCookie(session));
+  headers.append("Set-Cookie","umj_oauth_state=; Path=/api/auth/google; HttpOnly; Secure; SameSite=Lax; Max-Age=0");
+  return new Response(null,{status:302,headers});
 }
