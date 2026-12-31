@@ -1,7 +1,12 @@
 import { json, fail, bodyJson, cleanText, currentUser, assertSameOrigin, paynowHash, validPaynowHash } from "../../_lib/core.js";
 function getValue(data,key) { const k=[...data.keys()].find(x=>x.toLowerCase()===key.toLowerCase()); return k ? data.get(k) : ""; }
-function safePollUrl(value) {
-  try { const u=new URL(value); return u.protocol==="https:" && /(^|\.)paynow\.co\.zw$/i.test(u.hostname) ? u.toString() : ""; } catch { return ""; }
+function safePaynowUrl(value) {
+  try {
+    const u=new URL(value);
+    const host=/(^|\\.)paynow\\.co\\.zw$/i.test(u.hostname);
+    const secure=u.protocol==="https:" || (u.protocol==="http:" && u.port==="7106");
+    return host && secure ? u.toString() : "";
+  } catch { return ""; }
 }
 export async function onRequestPost({request,env}) {
   try {
