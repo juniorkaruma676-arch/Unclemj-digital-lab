@@ -3,7 +3,7 @@ function getValue(data,key) { const k=[...data.keys()].find(x=>x.toLowerCase()==
 function safePaynowUrl(value) {
   try {
     const u=new URL(value);
-    const host=/(^|\\.)paynow\\.co\\.zw$/i.test(u.hostname);
+    const host=/(^|\.)paynow\.co\.zw$/i.test(u.hostname);
     const secure=u.protocol==="https:" || (u.protocol==="http:" && u.port==="7106");
     return host && secure ? u.toString() : "";
   } catch { return ""; }
