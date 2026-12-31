@@ -1,0 +1,3413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>UNCLE MJ DIGITAL LAB — Build • Automate • Grow</title>
+<style>
+  :root {
+    --white: #FFFFFF;
+    --ice-1: #F0F6FF;
+    --ice-2: #E6F0FF;
+    --navy: #040B1A;
+    --black: #020612;
+    --royal: #0052CC;
+    --electric: #0066FF;
+    --sky: #00A3FF;
+    --cyan: #00D4FF;
+    --slate: #334155;
+    --slate-light: #64748B;
+    --border-blue: rgba(0, 102, 255, 0.16);
+    --glow-blue: rgba(0, 102, 255, 0.28);
+    --glow-cyan: rgba(0, 212, 255, 0.45);
+    --radius-xl: 24px;
+    --radius-lg: 18px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+    --font-stack: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono-stack: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-stack);
+    background: var(--white);
+    color: var(--slate);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    overflow-x: hidden;
+    background: var(--white);
+    line-height: 1.55;
+  }
+
+  /* Scroll progress bar */
+  #scrollProgress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 4px;
+    width: 0%;
+    background: linear-gradient(90deg, var(--royal), var(--electric), var(--cyan));
+    box-shadow: 0 0 12px var(--cyan);
+    z-index: 10000;
+    transition: width 0.08s linear;
+  }
+
+  /* Announcement Bar */
+  .announcement-bar {
+    background: linear-gradient(90deg, var(--navy), #082252, var(--royal), #082252, var(--navy));
+    color: var(--white);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 9px 18px;
+    text-align: center;
+    letter-spacing: 0.01em;
+    position: relative;
+    z-index: 900;
+    border-bottom: 1px solid rgba(0, 212, 255, 0.35);
+  }
+  .announcement-bar span {
+    color: var(--cyan);
+    font-weight: 800;
+  }
+
+  /* Sticky Frosted Glass Navbar */
+  .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 850;
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border-blue);
+    box-shadow: 0 4px 24px rgba(0, 82, 204, 0.06);
+  }
+  .nav-inner {
+    max-width: 1340px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  /* Logo SVG badge */
+  .brand-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    text-decoration: none;
+    user-select: none;
+  }
+  .logo-badge {
+    width: 48px;
+    height: 48px;
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .logo-orbital-ring {
+    position: absolute;
+    inset: 0;
+    animation: spinRing 7s linear infinite;
+    transform-origin: center;
+  }
+  @keyframes spinRing {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .brand-text-wrap {
+    display: flex;
+    flex-direction: column;
+  }
+  .brand-title {
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    color: var(--navy);
+    line-height: 1.1;
+  }
+  .brand-title span {
+    color: var(--electric);
+  }
+  .brand-sub {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--royal);
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* Nav Links */
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--ice-1);
+    padding: 5px;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 102, 255, 0.12);
+  }
+  .nav-link {
+    padding: 8px 15px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--slate);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    white-space: nowrap;
+  }
+  .nav-link:hover {
+    color: var(--electric);
+    background: rgba(255, 255, 255, 0.7);
+  }
+  .nav-link.active {
+    background: linear-gradient(135deg, var(--royal), var(--electric));
+    color: var(--white);
+    box-shadow: 0 4px 14px rgba(0, 102, 255, 0.35);
+  }
+
+  /* Nav Actions */
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .btn-nav-account {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 15px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(0, 102, 255, 0.25);
+    background: var(--white);
+    color: var(--navy);
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-nav-account:hover {
+    border-color: var(--electric);
+    color: var(--electric);
+    box-shadow: 0 0 0 4px rgba(0, 102, 255, 0.1);
+  }
+  .btn-cart {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(135deg, var(--electric), var(--royal));
+    color: var(--white);
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0, 102, 255, 0.32);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-cart:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px rgba(0, 102, 255, 0.42);
+  }
+  .cart-count {
+    background: var(--cyan);
+    color: var(--navy);
+    font-family: var(--mono-stack);
+    font-weight: 900;
+    font-size: 11.5px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    min-width: 20px;
+    text-align: center;
+  }
+
+  /* Mobile Menu Button */
+  .mobile-menu-btn {
+    display: none;
+    background: var(--ice-1);
+    border: 1px solid var(--border-blue);
+    color: var(--navy);
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Views */
+  .view-section {
+    display: none;
+    animation: fadeSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .view-section.active {
+    display: block;
+  }
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .container {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* Eyebrow Pills */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(0, 102, 255, 0.1), rgba(0, 212, 255, 0.16), rgba(0, 102, 255, 0.1));
+    background-size: 200% 200%;
+    animation: pillGradient 5s ease infinite;
+    border: 1px solid rgba(0, 102, 255, 0.25);
+    color: var(--royal);
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .eyebrow-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 8px var(--cyan);
+  }
+  @keyframes pillGradient {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  h1, h2, h3, h4 {
+    color: var(--navy);
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+  }
+
+  .section-title {
+    font-size: clamp(28px, 3.8vw, 42px);
+    font-weight: 900;
+    margin-bottom: 12px;
+  }
+  .section-sub {
+    font-size: 16px;
+    color: var(--slate);
+    max-width: 640px;
+    margin-bottom: 32px;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 26px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(135deg, var(--electric), var(--royal));
+    color: var(--white);
+    font-weight: 800;
+    font-size: 15px;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0, 102, 255, 0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-primary::after {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -60%;
+    width: 45%;
+    height: 200%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+    transform: skewX(-20deg);
+    animation: sheenSweep 3.6s infinite;
+  }
+  @keyframes sheenSweep {
+    0% { left: -60%; }
+    35%, 100% { left: 130%; }
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(0, 102, 255, 0.45);
+  }
+  .btn-primary:active {
+    transform: scale(0.97);
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 24px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(0, 102, 255, 0.3);
+    background: var(--white);
+    color: var(--royal);
+    font-weight: 800;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover {
+    border-color: var(--electric);
+    background: var(--ice-1);
+    color: var(--navy);
+    transform: translateY(-2px);
+  }
+
+  .btn-dark-tron {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 26px;
+    border-radius: 999px;
+    border: 1.5px solid var(--cyan);
+    background: rgba(0, 212, 255, 0.12);
+    color: var(--cyan);
+    font-weight: 800;
+    font-size: 15px;
+    cursor: pointer;
+    box-shadow: 0 0 20px rgba(0, 212, 255, 0.25);
+    transition: all 0.2s;
+  }
+  .btn-dark-tron:hover {
+    background: var(--cyan);
+    color: var(--navy);
+    box-shadow: 0 0 28px rgba(0, 212, 255, 0.6);
+  }
+
+  /* HERO SECTION */
+  .hero {
+    background: radial-gradient(circle at 82% 24%, #E6F2FF 0%, #F4F9FF 45%, #FFFFFF 75%);
+    padding: 56px 0 60px;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border-blue);
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 44px;
+    align-items: center;
+  }
+  .hero-headline {
+    font-size: clamp(36px, 4.6vw, 58px);
+    font-weight: 900;
+    color: var(--navy);
+    margin-bottom: 18px;
+  }
+  .hero-headline .blue-grad {
+    background: linear-gradient(135deg, var(--royal), var(--electric), var(--sky));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero-sub {
+    font-size: 17px;
+    color: var(--slate);
+    margin-bottom: 26px;
+    max-width: 540px;
+  }
+  .hero-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .trust-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(0, 102, 255, 0.12);
+  }
+  .trust-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .trust-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: var(--ice-2);
+    color: var(--electric);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  /* HERO DEVICE MOCKUPS */
+  .hero-showcase {
+    position: relative;
+    min-height: 420px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .laptop-mockup {
+    width: 100%;
+    max-width: 440px;
+    background: #0A1428;
+    border-radius: 18px;
+    padding: 10px;
+    box-shadow: 0 24px 60px rgba(0, 42, 128, 0.22), 0 0 0 2px rgba(0, 212, 255, 0.3);
+    position: relative;
+    animation: floatDevice 6s ease-in-out infinite;
+  }
+  .laptop-screen {
+    background: #050D1F;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid rgba(0, 212, 255, 0.22);
+    padding: 12px;
+    font-family: var(--mono-stack);
+    font-size: 10.5px;
+    color: #93C5FD;
+  }
+  .screen-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(0, 212, 255, 0.15);
+  }
+  .window-dots {
+    display: flex;
+    gap: 5px;
+  }
+  .window-dots span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+  .code-line {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .code-num {
+    color: #475569;
+    width: 18px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .code-key { color: #00D4FF; }
+  .code-str { color: #38BDF8; }
+  .code-val { color: #60A5FA; }
+
+  .laptop-base {
+    height: 10px;
+    background: linear-gradient(180deg, #CBD5E1, #94A3B8);
+    border-radius: 0 0 12px 12px;
+    margin: 8px -14px -14px -14px;
+    box-shadow: 0 10px 20px rgba(0, 40, 120, 0.15);
+  }
+
+  .phone-mockup {
+    position: absolute;
+    right: 0;
+    bottom: -12px;
+    width: 148px;
+    background: #081224;
+    border-radius: 24px;
+    padding: 8px;
+    box-shadow: 0 20px 44px rgba(0, 52, 150, 0.28), 0 0 0 2px rgba(0, 102, 255, 0.45);
+    animation: floatDevice 5s ease-in-out infinite reverse;
+  }
+  .phone-screen {
+    background: linear-gradient(180deg, #EEF6FF, #FFFFFF);
+    border-radius: 17px;
+    padding: 10px 8px;
+    text-align: center;
+    color: var(--navy);
+    font-size: 10px;
+  }
+  .phone-notch {
+    width: 42px;
+    height: 4px;
+    background: #081224;
+    border-radius: 99px;
+    margin: 0 auto 8px;
+  }
+  .phone-card {
+    background: linear-gradient(135deg, var(--royal), var(--electric));
+    color: var(--white);
+    border-radius: 10px;
+    padding: 8px 6px;
+    font-weight: 800;
+    font-size: 10px;
+    margin: 6px 0;
+    box-shadow: 0 4px 12px rgba(0, 102, 255, 0.3);
+  }
+
+  .float-card {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1.5px solid rgba(0, 102, 255, 0.22);
+    border-radius: 14px;
+    padding: 10px 14px;
+    box-shadow: 0 12px 30px rgba(0, 82, 204, 0.14);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--navy);
+    z-index: 4;
+    white-space: nowrap;
+  }
+  .float-card small {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--slate-light);
+  }
+  .float-card-1 {
+    top: 6px;
+    left: -14px;
+    animation: floatDevice 4.6s ease-in-out infinite;
+  }
+  .float-card-2 {
+    top: 48%;
+    right: -10px;
+    animation: floatDevice 5.4s ease-in-out infinite 0.8s;
+  }
+  .float-card-3 {
+    bottom: 14px;
+    left: 10px;
+    animation: floatDevice 6.2s ease-in-out infinite 0.4s;
+  }
+  @keyframes floatDevice {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-9px); }
+  }
+
+  /* PAYMENT MARQUEE */
+  .marquee-section {
+    padding: 20px 0;
+    background: var(--white);
+    border-bottom: 1px solid var(--border-blue);
+    overflow: hidden;
+  }
+  .marquee-label {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--slate-light);
+    margin-bottom: 14px;
+  }
+  .marquee-track-wrap {
+    display: flex;
+    overflow: hidden;
+    position: relative;
+    width: 100%;
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .marquee-track {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    animation: scrollMarquee 28s linear infinite;
+    width: max-content;
+  }
+  @keyframes scrollMarquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .pay-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--ice-1);
+    border: 1px solid rgba(0, 102, 255, 0.16);
+    padding: 8px 14px;
+    border-radius: 12px;
+    font-weight: 800;
+    font-size: 12.5px;
+    color: var(--navy);
+    box-shadow: 0 2px 8px rgba(0, 82, 204, 0.05);
+  }
+
+  /* SECTION SPACING */
+  .section-pad {
+    padding: 72px 0;
+  }
+  .bg-ice {
+    background: var(--ice-1);
+  }
+  .bg-ice-2 {
+    background: linear-gradient(180deg, var(--ice-2), var(--ice-1));
+  }
+
+  /* 3D FLIP SERVICE CARDS */
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+    gap: 22px;
+  }
+  .flip-card {
+    perspective: 1200px;
+    height: 330px;
+    cursor: pointer;
+  }
+  .flip-card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    transform-style: preserve-3d;
+  }
+  .flip-card.flipped .flip-card-inner {
+    transform: rotateY(180deg);
+  }
+  .flip-front, .flip-back {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: var(--white);
+    border: 1.5px solid rgba(0, 102, 255, 0.16);
+    box-shadow: 0 10px 28px rgba(0, 52, 150, 0.07);
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
+  .flip-card:hover .flip-front {
+    border-color: var(--electric);
+    box-shadow: 0 16px 36px rgba(0, 102, 255, 0.16);
+  }
+  .flip-card.featured .flip-front {
+    border: 2px solid var(--electric);
+    box-shadow: 0 0 0 4px rgba(0, 102, 255, 0.12), 0 14px 32px rgba(0, 102, 255, 0.2);
+  }
+  .flip-back {
+    transform: rotateY(180deg);
+    background: linear-gradient(155deg, #051229 0%, #0A2252 60%, #06327A 100%);
+    color: var(--white);
+    border: 1.5px solid var(--cyan);
+    box-shadow: 0 16px 40px rgba(0, 82, 204, 0.35);
+  }
+  .card-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .service-icon-badge {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--ice-2), #FFFFFF);
+    border: 1px solid rgba(0, 102, 255, 0.22);
+    display: grid;
+    place-items: center;
+    color: var(--electric);
+    box-shadow: 0 4px 12px rgba(0, 102, 255, 0.12);
+  }
+  .price-pill {
+    font-family: var(--mono-stack);
+    font-variant-numeric: tabular-nums;
+    font-weight: 900;
+    font-size: 14px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--ice-2);
+    color: var(--royal);
+    border: 1px solid rgba(0, 102, 255, 0.22);
+  }
+  .service-card-title {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--navy);
+    margin: 12px 0 6px;
+  }
+  .service-card-desc {
+    font-size: 13.5px;
+    color: var(--slate);
+    line-height: 1.5;
+  }
+  .flip-hint {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--electric);
+    padding-top: 12px;
+    border-top: 1px solid rgba(0, 102, 255, 0.12);
+  }
+  .back-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--cyan);
+    margin-bottom: 8px;
+  }
+  .deliverable-list {
+    list-style: none;
+    margin: 8px 0 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    color: #E2E8F0;
+  }
+  .deliverable-list li {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .deliverable-list li::before {
+    content: "✓";
+    color: var(--cyan);
+    font-weight: 900;
+  }
+  .turnaround-tag {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--cyan);
+    background: rgba(0, 212, 255, 0.14);
+    border: 1px solid rgba(0, 212, 255, 0.35);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .btn-add-order {
+    width: 100%;
+    padding: 11px 16px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(135deg, var(--cyan), var(--electric));
+    color: var(--navy);
+    font-weight: 900;
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.2s;
+    box-shadow: 0 0 16px rgba(0, 212, 255, 0.4);
+  }
+  .btn-add-order:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 24px rgba(0, 212, 255, 0.7);
+  }
+
+  /* DARK NAVY TRON SPOTLIGHT CARD (MOREAI) */
+  .dark-tron-card {
+    background: radial-gradient(circle at 80% 20%, #0D2A63 0%, #040B1A 55%, #020612 100%);
+    border-radius: var(--radius-xl);
+    padding: 40px;
+    color: var(--white);
+    border: 1.5px solid rgba(0, 212, 255, 0.35);
+    box-shadow: 0 20px 60px rgba(4, 11, 26, 0.45), 0 0 32px rgba(0, 212, 255, 0.18);
+    position: relative;
+    overflow: hidden;
+  }
+  .dark-tron-card::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    background: linear-gradient(90deg, transparent, var(--cyan), var(--electric), transparent);
+    height: 2px;
+    top: 0;
+    animation: tronBeam 4s linear infinite;
+  }
+  @keyframes tronBeam {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+  .dark-tron-card h2, .dark-tron-card h3 {
+    color: var(--white);
+  }
+  .tron-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    align-items: center;
+  }
+  /* Chat Simulator */
+  .chat-sim-box {
+    background: rgba(2, 6, 18, 0.85);
+    border: 1px solid rgba(0, 212, 255, 0.35);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  }
+  .chat-sim-header {
+    background: rgba(0, 102, 255, 0.22);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(0, 212, 255, 0.25);
+  }
+  .chat-platform-tabs {
+    display: flex;
+    gap: 6px;
+  }
+  .chat-tab-btn {
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 212, 255, 0.3);
+    background: transparent;
+    color: #94A3B8;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .chat-tab-btn.active {
+    background: var(--cyan);
+    color: var(--navy);
+    border-color: var(--cyan);
+  }
+  .chat-messages {
+    height: 210px;
+    padding: 14px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .chat-msg {
+    max-width: 85%;
+    padding: 9px 13px;
+    border-radius: 14px;
+    line-height: 1.4;
+  }
+  .chat-msg.user {
+    align-self: flex-end;
+    background: linear-gradient(135deg, var(--electric), var(--royal));
+    color: var(--white);
+    border-bottom-right-radius: 4px;
+  }
+  .chat-msg.bot {
+    align-self: flex-start;
+    background: rgba(0, 212, 255, 0.12);
+    border: 1px solid rgba(0, 212, 255, 0.3);
+    color: #E2E8F0;
+    border-bottom-left-radius: 4px;
+  }
+  .chat-quick-prompts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 12px;
+    border-top: 1px solid rgba(0, 212, 255, 0.15);
+    background: rgba(0, 102, 255, 0.06);
+  }
+  .prompt-chip {
+    font-size: 11px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: rgba(0, 212, 255, 0.12);
+    border: 1px solid rgba(0, 212, 255, 0.25);
+    color: var(--cyan);
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .prompt-chip:hover {
+    background: var(--cyan);
+    color: var(--navy);
+  }
+  .chat-input-row {
+    display: flex;
+    gap: 8px;
+    padding: 10px;
+    border-top: 1px solid rgba(0, 212, 255, 0.2);
+  }
+  .chat-input {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(0, 212, 255, 0.3);
+    border-radius: 999px;
+    padding: 9px 14px;
+    color: var(--white);
+    font-size: 13px;
+    outline: none;
+  }
+  .chat-send-btn {
+    background: var(--cyan);
+    color: var(--navy);
+    border: none;
+    border-radius: 999px;
+    padding: 0 16px;
+    font-weight: 900;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  /* 3D GLOBE SPOTLIGHT */
+  .globe-card {
+    background: radial-gradient(circle at 25% 25%, #0C2354 0%, #040B1A 60%, #020612 100%);
+    border-radius: var(--radius-xl);
+    padding: 36px;
+    color: var(--white);
+    border: 1.5px solid rgba(0, 102, 255, 0.45);
+    box-shadow: 0 20px 60px rgba(4, 11, 26, 0.4);
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 32px;
+    align-items: center;
+  }
+  .globe-canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: 360px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+  }
+  .globe-canvas-wrap:active {
+    cursor: grabbing;
+  }
+  #globeCanvas {
+    width: 100%;
+    height: 100%;
+    max-width: 380px;
+    max-height: 360px;
+  }
+  .globe-popup {
+    position: absolute;
+    background: rgba(4, 11, 26, 0.94);
+    border: 1.5px solid var(--cyan);
+    border-radius: 12px;
+    padding: 10px 14px;
+    color: var(--white);
+    font-size: 12.5px;
+    pointer-events: none;
+    box-shadow: 0 8px 24px rgba(0, 212, 255, 0.3);
+    z-index: 10;
+    display: none;
+    min-width: 170px;
+  }
+  .globe-popup strong {
+    color: var(--cyan);
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  /* PROCESS TIMELINE */
+  .process-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+  .process-card {
+    background: var(--white);
+    border: 1.5px solid rgba(0, 102, 255, 0.16);
+    border-radius: var(--radius-lg);
+    padding: 24px 20px;
+    position: relative;
+    box-shadow: 0 8px 24px rgba(0, 82, 204, 0.06);
+  }
+  .process-num {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--royal), var(--electric));
+    color: var(--white);
+    font-family: var(--mono-stack);
+    font-weight: 900;
+    font-size: 15px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 14px;
+    box-shadow: 0 6px 16px rgba(0, 102, 255, 0.3);
+  }
+  .process-card h4 {
+    font-size: 17px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .process-card p {
+    font-size: 13.5px;
+    color: var(--slate);
+  }
+
+  /* PORTFOLIO MOCKUPS */
+  .portfolio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 24px;
+  }
+  .portfolio-card {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    border: 1.5px solid rgba(0, 102, 255, 0.16);
+    overflow: hidden;
+    box-shadow: 0 10px 28px rgba(0, 52, 150, 0.07);
+    transition: transform 0.25s, box-shadow 0.25s;
+  }
+  .portfolio-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 40px rgba(0, 102, 255, 0.16);
+    border-color: var(--electric);
+  }
+  .mockup-preview {
+    height: 185px;
+    background: linear-gradient(135deg, #071630, #0D3273);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: var(--white);
+    position: relative;
+    overflow: hidden;
+  }
+  .mockup-browser-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 11px;
+    color: var(--cyan);
+    font-family: var(--mono-stack);
+  }
+  .mockup-ui-body {
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--navy);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .portfolio-body {
+    padding: 20px;
+  }
+  .portfolio-body h4 {
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .portfolio-body p {
+    font-size: 13.5px;
+    color: var(--slate);
+    margin-bottom: 14px;
+  }
+
+  /* CTA BANNER */
+  .cta-banner {
+    background: radial-gradient(circle at 78% 50%, #0B2E73 0%, #040B1A 65%);
+    border-radius: var(--radius-xl);
+    padding: 44px 40px;
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    border: 1.5px solid rgba(0, 212, 255, 0.4);
+    box-shadow: 0 18px 50px rgba(4, 11, 26, 0.4);
+  }
+  .cta-banner h2 {
+    color: var(--white);
+    font-size: clamp(24px, 3vw, 34px);
+    margin-bottom: 8px;
+  }
+  .cta-banner p {
+    color: #CBD5E1;
+    font-size: 15px;
+    max-width: 560px;
+  }
+
+  /* SERVICES CONTROLS */
+  .services-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 28px;
+    background: var(--white);
+    padding: 16px;
+    border-radius: var(--radius-lg);
+    border: 1.5px solid var(--border-blue);
+    box-shadow: 0 8px 24px rgba(0, 82, 204, 0.06);
+  }
+  .search-input-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 240px;
+  }
+  .search-input {
+    width: 100%;
+    padding: 11px 16px 11px 40px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(0, 102, 255, 0.22);
+    background: var(--ice-1);
+    font-size: 14px;
+    color: var(--navy);
+    outline: none;
+  }
+  .search-input:focus {
+    border-color: var(--electric);
+    background: var(--white);
+    box-shadow: 0 0 0 4px rgba(0, 102, 255, 0.12);
+  }
+  .search-icon-svg {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--electric);
+  }
+  .category-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .cat-pill {
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 102, 255, 0.2);
+    background: var(--white);
+    color: var(--slate);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .cat-pill.active {
+    background: var(--electric);
+    color: var(--white);
+    border-color: var(--electric);
+  }
+  .currency-switcher {
+    display: flex;
+    background: var(--ice-1);
+    padding: 4px;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 102, 255, 0.18);
+  }
+  .curr-btn {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    font-family: var(--mono-stack);
+    font-weight: 800;
+    font-size: 12.5px;
+    color: var(--slate);
+    cursor: pointer;
+  }
+  .curr-btn.active {
+    background: var(--navy);
+    color: var(--cyan);
+  }
+
+  /* COMPARISON TABLE / PACKAGES */
+  .packages-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .package-card {
+    background: var(--white);
+    border-radius: var(--radius-xl);
+    padding: 28px 24px;
+    border: 1.5px solid rgba(0, 102, 255, 0.16);
+    box-shadow: 0 10px 28px rgba(0, 52, 150, 0.07);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .package-card.popular {
+    border: 2px solid var(--electric);
+    box-shadow: 0 16px 40px rgba(0, 102, 255, 0.18);
+    position: relative;
+  }
+  .pop-badge {
+    position: absolute;
+    top: -12px;
+    right: 22px;
+    background: linear-gradient(135deg, var(--electric), var(--cyan));
+    color: var(--navy);
+    font-size: 11px;
+    font-weight: 900;
+    padding: 4px 12px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* ACCOUNT / GOOGLE AUTH */
+  .account-card {
+    max-width: 760px;
+    margin: 0 auto;
+    background: var(--white);
+    border-radius: var(--radius-xl);
+    border: 1.5px solid rgba(0, 102, 255, 0.2);
+    box-shadow: 0 16px 44px rgba(0, 82, 204, 0.1);
+    padding: 32px;
+  }
+  .auth-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 22px;
+    background: var(--ice-1);
+    padding: 5px;
+    border-radius: 999px;
+  }
+  .auth-tab {
+    flex: 1;
+    padding: 10px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    font-weight: 800;
+    font-size: 13.5px;
+    color: var(--slate);
+    cursor: pointer;
+  }
+  .auth-tab.active {
+    background: var(--white);
+    color: var(--electric);
+    box-shadow: 0 2px 10px rgba(0, 82, 204, 0.12);
+  }
+  .btn-google {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 13px 20px;
+    border-radius: 12px;
+    border: 1.5px solid #CBD5E1;
+    background: var(--white);
+    color: var(--navy);
+    font-weight: 800;
+    font-size: 14.5px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 14px;
+  }
+  .btn-google:hover {
+    border-color: var(--electric);
+    background: var(--ice-1);
+  }
+  .form-input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(0, 102, 255, 0.22);
+    font-size: 14px;
+    color: var(--navy);
+    outline: none;
+    margin-bottom: 12px;
+    background: var(--ice-1);
+  }
+  .form-input:focus {
+    border-color: var(--electric);
+    background: var(--white);
+  }
+  .strength-bar {
+    height: 6px;
+    border-radius: 999px;
+    background: #E2E8F0;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .strength-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #EF4444, #F59E0B, #10B981);
+    transition: width 0.3s;
+  }
+
+  /* CHECKOUT */
+  .checkout-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 28px;
+    align-items: start;
+  }
+  .checkout-panel {
+    background: var(--white);
+    border-radius: var(--radius-xl);
+    border: 1.5px solid rgba(0, 102, 255, 0.18);
+    padding: 26px;
+    box-shadow: 0 10px 30px rgba(0, 82, 204, 0.07);
+  }
+  .payment-methods-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 10px;
+    margin: 14px 0 18px;
+  }
+  .pay-select-card {
+    border: 1.5px solid rgba(0, 102, 255, 0.18);
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    background: var(--ice-1);
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--navy);
+    transition: all 0.2s;
+  }
+  .pay-select-card.selected {
+    border-color: var(--electric);
+    background: var(--white);
+    box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.16);
+  }
+
+  /* SUPPORT FAQ ACCORDION */
+  .faq-item {
+    background: var(--white);
+    border: 1.5px solid rgba(0, 102, 255, 0.16);
+    border-radius: 14px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .faq-q {
+    width: 100%;
+    text-align: left;
+    padding: 16px 20px;
+    background: transparent;
+    border: none;
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--navy);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+  }
+  .faq-a {
+    padding: 0 20px 16px;
+    font-size: 14px;
+    color: var(--slate);
+    display: none;
+  }
+  .faq-item.open .faq-a {
+    display: block;
+  }
+
+  /* CART DRAWER */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 11, 26, 0.55);
+    backdrop-filter: blur(4px);
+    z-index: 950;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .drawer-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .cart-drawer {
+    position: fixed;
+    top: 0;
+    right: -420px;
+    width: 100%;
+    max-width: 400px;
+    height: 100vh;
+    background: var(--white);
+    z-index: 960;
+    box-shadow: -12px 0 40px rgba(4, 11, 26, 0.25);
+    transition: right 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    flex-direction: column;
+  }
+  .cart-drawer.open {
+    right: 0;
+  }
+  .drawer-header {
+    padding: 20px;
+    border-bottom: 1px solid var(--border-blue);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+  }
+  .drawer-footer {
+    padding: 20px;
+    border-top: 1px solid var(--border-blue);
+    background: var(--ice-1);
+  }
+
+  /* FLOATING QUICK ACTION DOCK */
+  .quick-dock {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 900;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+  }
+  .dock-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px) scale(0.95);
+    transition: all 0.25s ease;
+  }
+  .quick-dock.open .dock-menu {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+  }
+  .dock-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--white);
+    border: 1.5px solid rgba(0, 102, 255, 0.25);
+    padding: 8px 14px;
+    border-radius: 999px;
+    text-decoration: none;
+    color: var(--navy);
+    font-weight: 800;
+    font-size: 13px;
+    box-shadow: 0 8px 20px rgba(0, 82, 204, 0.16);
+  }
+  .dock-toggle-btn {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, var(--electric), var(--royal));
+    color: var(--white);
+    box-shadow: 0 10px 26px rgba(0, 102, 255, 0.45);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: transform 0.2s;
+  }
+  .dock-toggle-btn:hover {
+    transform: scale(1.06);
+  }
+
+  /* FOOTER (DEEP NAVY) */
+  .site-footer {
+    background: radial-gradient(circle at 20% 0%, #0A2252 0%, #040B1A 55%, #020612 100%);
+    color: #CBD5E1;
+    padding: 64px 0 28px;
+    border-top: 2px solid rgba(0, 212, 255, 0.3);
+    margin-top: 60px;
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+    gap: 32px;
+    margin-bottom: 44px;
+  }
+  .site-footer h4 {
+    color: var(--white);
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 14px;
+  }
+  .footer-links {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13.5px;
+  }
+  .footer-links button {
+    background: none;
+    border: none;
+    color: #CBD5E1;
+    cursor: pointer;
+    font-size: 13.5px;
+    text-align: left;
+    padding: 0;
+  }
+  .footer-links button:hover {
+    color: var(--cyan);
+  }
+  .footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12.5px;
+    color: #94A3B8;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 1024px) {
+    .hero-grid, .tron-grid, .globe-card, .checkout-grid {
+      grid-template-columns: 1fr;
+    }
+    .process-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .packages-grid {
+      grid-template-columns: 1fr;
+    }
+    .footer-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .nav-links {
+      display: none;
+      position: absolute;
+      top: 72px;
+      left: 16px;
+      right: 16px;
+      background: var(--white);
+      flex-direction: column;
+      padding: 12px;
+      border-radius: 18px;
+      box-shadow: 0 16px 40px rgba(4, 11, 26, 0.18);
+      border: 1.5px solid var(--border-blue);
+    }
+    .nav-links.mobile-open {
+      display: flex;
+    }
+    .mobile-menu-btn {
+      display: inline-flex;
+    }
+  }
+  @media (max-width: 640px) {
+    .process-grid, .footer-grid {
+      grid-template-columns: 1fr;
+    }
+    .hero-showcase {
+      min-height: 340px;
+    }
+    .phone-mockup {
+      width: 120px;
+    }
+    .dark-tron-card, .globe-card {
+      padding: 24px 18px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div id="scrollProgress"></div>
+
+<!-- ANNOUNCEMENT BAR -->
+<div class="announcement-bar">
+  Build • Automate • Grow — <span>Bundle 2+ Services &amp; Save up to 15%</span> | Instant Delivery across Zimbabwe, UK &amp; Global
+</div>
+
+<!-- STICKY NAVBAR -->
+<header class="navbar">
+  <div class="nav-inner">
+    <a class="brand-logo" onclick="switchView('home')">
+      <div class="logo-badge">
+        <svg class="logo-orbital-ring" viewBox="0 0 56 56" width="48" height="48">
+          <ellipse cx="28" cy="28" rx="25" ry="12" fill="none" stroke="#00D4FF" stroke-width="2.4" stroke-dasharray="40 12" transform="rotate(-28 28 28)"/>
+          <circle cx="48" cy="19" r="3" fill="#00D4FF"/>
+        </svg>
+        <svg viewBox="0 0 48 48" width="38" height="38">
+          <rect x="3" y="3" width="42" height="42" rx="13" fill="#FFFFFF" stroke="#0066FF" stroke-width="2.2"/>
+          <path d="M11 34V14h5.5l7.5 11 7.5-11H37v20h-5.5V22.5L26 32h-4L16.5 22.5V34H11z" fill="#040B1A"/>
+          <path d="M35.5 14H41v14.5c0 3.8-2.8 6-6.5 6-2.2 0-4.1-.7-5.4-2l2.5-3.3c.8.7 1.7 1.1 2.7 1.1 1.3 0 2.2-.8 2.2-2.3V14z" fill="#0066FF"/>
+        </svg>
+      </div>
+      <div class="brand-text-wrap">
+        <div class="brand-title">UNCLE MJ <span>DIGITAL LAB</span></div>
+        <div class="brand-sub">Build • Automate • Grow</div>
+      </div>
+    </a>
+
+    <nav class="nav-links" id="navLinks">
+      <button class="nav-link active" data-view="home" onclick="switchView('home')">Home</button>
+      <button class="nav-link" data-view="services" onclick="switchView('services')">Services</button>
+      <button class="nav-link" data-view="moreai" onclick="switchView('moreai')">MOREAI</button>
+      <button class="nav-link" data-view="numbers" onclick="switchView('numbers')">Virtual Numbers</button>
+      <button class="nav-link" data-view="portfolio" onclick="switchView('portfolio')">Portfolio</button>
+      <button class="nav-link" data-view="partners" onclick="switchView('partners')">Partners &amp; Ads</button>
+      <button class="nav-link" data-view="support" onclick="switchView('support')">Support</button>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="btn-nav-account" onclick="switchView('account')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        <span id="navAccountLabel">Account</span>
+      </button>
+      <button class="btn-cart" onclick="openCart()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M6 6L5 3H2"/></svg>
+        <span>Order Cart</span>
+        <span class="cart-count" id="cartCountBadge">0</span>
+      </button>
+      <button class="mobile-menu-btn" onclick="document.getElementById('navLinks').classList.toggle('mobile-open')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="app">
+
+  <!-- ==================== HOME VIEW ==================== -->
+  <section id="view-home" class="view-section active">
+    <!-- HERO -->
+    <div class="hero">
+      <div class="container">
+        <div class="hero-grid">
+          <div>
+            <div class="eyebrow">
+              <span class="eyebrow-dot"></span>
+              UNCLE MJ DIGITAL LAB • BUILD • AUTOMATE • GROW
+            </div>
+            <h1 class="hero-headline">
+              We Build Digital Solutions That <span class="blue-grad">Grow Your Business.</span>
+            </h1>
+            <p class="hero-sub">
+              Fast. Reliable. Professional. From custom websites, mobile apps, and billing portals to MOREAI assistants, virtual numbers, and multi-gateway payments — engineered for real businesses.
+            </p>
+            <div class="hero-cta-row">
+              <button class="btn-primary" onclick="switchView('services')">
+                Explore Services
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+              <button class="btn-secondary" onclick="switchView('moreai')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                Launch MOREAI
+              </button>
+            </div>
+            <div class="trust-badges">
+              <div class="trust-item">
+                <span class="trust-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+                </span>
+                Fast Delivery
+              </div>
+              <div class="trust-item">
+                <span class="trust-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                </span>
+                Secure Checkout
+              </div>
+              <div class="trust-item">
+                <span class="trust-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+                </span>
+                24/7 Support
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT DEVICE MOCKUPS -->
+          <div class="hero-showcase">
+            <div class="float-card float-card-1">
+              <span style="width:28px;height:28px;border-radius:50%;background:#DCFCE7;color:#16A34A;display:grid;place-items:center;font-weight:900;">✓</span>
+              <div>
+                Payment Successful
+                <small>Transaction Completed • EcoCash / Paynow</small>
+              </div>
+            </div>
+
+            <div class="float-card float-card-2">
+              <span style="width:28px;height:28px;border-radius:50%;background:#E0F2FE;color:#0066FF;display:grid;place-items:center;font-weight:900;">⚡</span>
+              <div>
+                MOREAI Replied Instantly
+                <small>24/7 Automated Assistant • Online</small>
+              </div>
+            </div>
+
+            <div class="float-card float-card-3">
+              <span style="width:28px;height:28px;border-radius:50%;background:#EDE9FE;color:#6D28D9;display:grid;place-items:center;font-weight:900;">☎</span>
+              <div>
+                UK Number Active
+                <small>+44 Virtual Line • WhatsApp &amp; SMS</small>
+              </div>
+            </div>
+
+            <div class="laptop-mockup">
+              <div class="laptop-screen">
+                <div class="screen-topbar">
+                  <div class="window-dots">
+                    <span style="background:#EF4444"></span>
+                    <span style="background:#F59E0B"></span>
+                    <span style="background:#10B981"></span>
+                  </div>
+                  <span style="color:#00D4FF;font-weight:800;">unclemj-digital-lab // live-system</span>
+                </div>
+                <div class="code-line"><span class="code-num">1</span><span><span class="code-key">const</span> business = <span class="code-str">"UNCLE MJ DIGITAL LAB"</span>;</span></div>
+                <div class="code-line"><span class="code-num">2</span><span><span class="code-key">const</span> gateway = <span class="code-str">"Paynow + EcoCash + Visa + USDT"</span>;</span></div>
+                <div class="code-line"><span class="code-num">3</span><span><span class="code-key">const</span> aiAssistant = <span class="code-str">"MOREAI Custom Brain v2"</span>;</span></div>
+                <div class="code-line"><span class="code-num">4</span><span><span class="code-val">automateWhatsApp()</span> → <span class="code-str">"Instant Reply 0.4s"</span>;</span></div>
+                <div class="code-line"><span class="code-num">5</span><span><span class="code-val">processOrder()</span> → <span class="code-str">"Invoice UMJ-2026-8841 Paid ✓"</span>;</span></div>
+                <div class="code-line"><span class="code-num">6</span><span style="color:#10B981;">● System Status: All 8 Modules Operational</span></div>
+                <div style="margin-top:10px;background:rgba(0,102,255,0.18);border:1px solid rgba(0,212,255,0.35);border-radius:8px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;">
+                  <span style="color:#FFF;font-weight:800;">Monthly Growth</span>
+                  <span style="color:#00D4FF;font-weight:900;">+214% ▲</span>
+                </div>
+              </div>
+              <div class="laptop-base"></div>
+            </div>
+
+            <div class="phone-mockup">
+              <div class="phone-screen">
+                <div class="phone-notch"></div>
+                <div style="font-weight:900;color:#040B1A;margin-bottom:4px;">Welcome Back</div>
+                <div class="phone-card">Book Now ✓</div>
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:6px 0;font-size:9px;font-weight:700;color:#334155;">
+                  <span style="background:#DBEAFE;border-radius:4px;padding:3px;">1</span>
+                  <span style="background:#DBEAFE;border-radius:4px;padding:3px;">2</span>
+                  <span style="background:#0066FF;color:#FFF;border-radius:4px;padding:3px;">3</span>
+                  <span style="background:#DBEAFE;border-radius:4px;padding:3px;">4</span>
+                  <span style="background:#DBEAFE;border-radius:4px;padding:3px;">5</span>
+                  <span style="background:#DBEAFE;border-radius:4px;padding:3px;">6</span>
+                </div>
+                <div style="background:#040B1A;color:#00D4FF;border-radius:8px;padding:6px;font-family:monospace;font-size:9px;">Ticket QR ✓</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAYMENT METHODS MARQUEE -->
+    <div class="marquee-section">
+      <div class="marquee-label">Integrated Payment Gateways &amp; Global Transfer Partners</div>
+      <div class="marquee-track-wrap">
+        <div class="marquee-track" id="marqueeTrack">
+          <!-- Populated by JS with real SVG brand badges -->
+        </div>
+      </div>
+    </div>
+
+    <!-- FEATURED SERVICES (3D FLIP) -->
+    <div class="section-pad">
+      <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-bottom:28px;">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> Featured Solutions</div>
+            <h2 class="section-title">Engineered for Speed, Scale &amp; Revenue</h2>
+            <p class="section-sub" style="margin-bottom:0;">Tap any card to flip and inspect deliverables, turnaround time, and instant ordering.</p>
+          </div>
+          <button class="btn-secondary" onclick="switchView('services')">View All 24 Services →</button>
+        </div>
+        <div class="services-grid" id="featuredServicesGrid"></div>
+      </div>
+    </div>
+
+    <!-- DARK-NAVY TRON MOREAI SPOTLIGHT -->
+    <div class="section-pad bg-ice">
+      <div class="container">
+        <div class="dark-tron-card">
+          <div class="tron-grid">
+            <div>
+              <div class="eyebrow" style="background:rgba(0,212,255,0.15);border-color:rgba(0,212,255,0.4);color:var(--cyan);">
+                <span class="eyebrow-dot"></span> MOREAI • NEXT-GEN BUSINESS ASSISTANT
+              </div>
+              <h2 style="font-size:clamp(26px,3.4vw,38px);font-weight:900;margin-bottom:14px;">
+                Your Business on Autopilot — <span style="color:var(--cyan);">24/7 Instant Replies.</span>
+              </h2>
+              <p style="color:#CBD5E1;font-size:15.5px;margin-bottom:22px;">
+                MOREAI answers customer inquiries on WhatsApp and Telegram, qualifies leads, posts Status updates, and stays reliable even during power or internet interruptions.
+              </p>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px;">
+                <div style="background:rgba(0,102,255,0.18);border:1px solid rgba(0,212,255,0.28);border-radius:12px;padding:12px;">
+                  <div style="font-family:var(--mono-stack);font-weight:900;color:var(--cyan);font-size:18px;">$15</div>
+                  <div style="font-weight:800;color:#FFF;font-size:13.5px;">MOREAI Basic</div>
+                  <div style="font-size:11.5px;color:#94A3B8;">Ready-to-deploy assistant</div>
+                </div>
+                <div style="background:rgba(0,102,255,0.18);border:1.5px solid var(--cyan);border-radius:12px;padding:12px;box-shadow:0 0 18px rgba(0,212,255,0.25);">
+                  <div style="font-family:var(--mono-stack);font-weight:900;color:var(--cyan);font-size:18px;">$30</div>
+                  <div style="font-weight:800;color:#FFF;font-size:13.5px;">Custom Brain ★ Popular</div>
+                  <div style="font-size:11.5px;color:#94A3B8;">Trained on your catalog &amp; rules</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                <button class="btn-dark-tron" onclick="addToCart('moreai-custom')">Order Custom Brain ($30)</button>
+                <button class="btn-secondary" style="background:transparent;color:#FFF;border-color:rgba(255,255,255,0.25);" onclick="switchView('moreai')">Full MOREAI Page →</button>
+              </div>
+            </div>
+
+            <!-- INTERACTIVE CHAT SIMULATOR -->
+            <div class="chat-sim-box">
+              <div class="chat-sim-header">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span style="width:10px;height:10px;border-radius:50%;background:#10B981;box-shadow:0 0 8px #10B981;"></span>
+                  <span style="font-weight:800;font-size:13.5px;color:#FFF;">MOREAI Live Assistant</span>
+                </div>
+                <div class="chat-platform-tabs">
+                  <button class="chat-tab-btn active" id="simTabWhatsApp" onclick="setSimPlatform('WhatsApp')">WhatsApp</button>
+                  <button class="chat-tab-btn" id="simTabTelegram" onclick="setSimPlatform('Telegram')">Telegram</button>
+                </div>
+              </div>
+              <div class="chat-messages" id="heroChatMessages">
+                <div class="chat-msg bot">Hello 👋 I am MOREAI — UNCLE MJ DIGITAL LAB's automated assistant. Ask me about pricing, virtual numbers, or delivery times!</div>
+                <div class="chat-msg user">How fast can I get an online billing system?</div>
+                <div class="chat-msg bot">⚡ Same-day setup! Our Online Billing System starts at $100 (Pro $120) with invoices, receipts &amp; mobile money integration. Would you like to order now?</div>
+              </div>
+              <div class="chat-quick-prompts">
+                <span class="prompt-chip" onclick="sendSimMessage('Virtual UK number price?')">Virtual UK number price?</span>
+                <span class="prompt-chip" onclick="sendSimMessage('Build an e-commerce store')">Build an e-commerce store</span>
+                <span class="prompt-chip" onclick="sendSimMessage('Do you integrate EcoCash & Paynow?')">EcoCash &amp; Paynow?</span>
+              </div>
+              <div class="chat-input-row">
+                <input type="text" class="chat-input" id="heroChatInput" placeholder="Type your question to MOREAI..." onkeydown="if(event.key==='Enter') sendHeroChat()"/>
+                <button class="chat-send-btn" onclick="sendHeroChat()">Send</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REAL 3D CANVAS GLOBE SECTION -->
+    <div class="section-pad">
+      <div class="container">
+        <div class="globe-card">
+          <div>
+            <div class="eyebrow" style="background:rgba(0,212,255,0.15);border-color:rgba(0,212,255,0.4);color:var(--cyan);">
+              <span class="eyebrow-dot"></span> GLOBAL REACH &amp; VIRTUAL NUMBERS
+            </div>
+            <h2 style="font-size:clamp(26px,3.4vw,36px);font-weight:900;margin-bottom:12px;">
+              Local &amp; International Numbers — <span style="color:var(--cyan);">From $4.99.</span>
+            </h2>
+            <p style="color:#CBD5E1;font-size:15px;margin-bottom:20px;">
+              Get verified virtual numbers for WhatsApp, Telegram, SMS verification, and business lines across 10+ countries. Drag the 3D globe to spin and inspect live regions.
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px;" id="globeQuickPills"></div>
+            <button class="btn-dark-tron" onclick="switchView('numbers')">Explore All Virtual Numbers →</button>
+          </div>
+          <div class="globe-canvas-wrap" id="globeWrap">
+            <canvas id="globeCanvas" width="380" height="360"></canvas>
+            <div class="globe-popup" id="globePopup"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- POPULAR PACKAGES COMPARISON -->
+    <div class="section-pad bg-ice">
+      <div class="container">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> Popular Bundles</div>
+        <h2 class="section-title">Transparent Packages Built to Convert</h2>
+        <p class="section-sub">Every package includes mobile-friendly design, fast turnaround, and ongoing support.</p>
+        <div class="packages-grid">
+          <div class="package-card">
+            <div>
+              <div style="font-size:12px;font-weight:800;color:var(--royal);text-transform:uppercase;letter-spacing:0.08em;">Starter Presence</div>
+              <h3 style="font-size:24px;margin:8px 0 12px;">Business Launch</h3>
+              <div style="font-family:var(--mono-stack);font-size:32px;font-weight:900;color:var(--navy);margin-bottom:16px;">$79 <span style="font-size:13px;color:var(--slate-light);font-family:var(--font-stack);">one-time</span></div>
+              <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;font-size:14px;margin-bottom:22px;">
+                <li>✓ High-converting Landing Website</li>
+                <li>✓ Mobile responsive &amp; fast loading</li>
+                <li>✓ WhatsApp &amp; inquiry integration</li>
+                <li>✓ Domain, Business Email &amp; SSL setup</li>
+              </ul>
+            </div>
+            <button class="btn-secondary" style="width:100%;" onclick="addToCart('landing-website')">Add Package to Order</button>
+          </div>
+
+          <div class="package-card popular">
+            <span class="pop-badge">★ Most Popular</span>
+            <div>
+              <div style="font-size:12px;font-weight:800;color:var(--electric);text-transform:uppercase;letter-spacing:0.08em;">Automation + Store</div>
+              <h3 style="font-size:24px;margin:8px 0 12px;">Digital Commerce Suite</h3>
+              <div style="font-family:var(--mono-stack);font-size:32px;font-weight:900;color:var(--electric);margin-bottom:16px;">$250 <span style="font-size:13px;color:var(--slate-light);font-family:var(--font-stack);">from</span></div>
+              <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;font-size:14px;margin-bottom:22px;">
+                <li>✓ E-Commerce Online Store</li>
+                <li>✓ Paynow / EcoCash / Card Checkout</li>
+                <li>✓ Online Billing &amp; Receipts</li>
+                <li>✓ MOREAI Basic Assistant ($15 value)</li>
+              </ul>
+            </div>
+            <button class="btn-primary" style="width:100%;" onclick="addToCart('ecommerce-store')">Add Package to Order</button>
+          </div>
+
+          <div class="package-card">
+            <div>
+              <div style="font-size:12px;font-weight:800;color:var(--royal);text-transform:uppercase;letter-spacing:0.08em;">Enterprise &amp; AI</div>
+              <h3 style="font-size:24px;margin:8px 0 12px;">Custom SaaS &amp; AI Brain</h3>
+              <div style="font-family:var(--mono-stack);font-size:32px;font-weight:900;color:var(--navy);margin-bottom:16px;">$399 <span style="font-size:13px;color:var(--slate-light);font-family:var(--font-stack);">from</span></div>
+              <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;font-size:14px;margin-bottom:22px;">
+                <li>✓ SaaS Dashboard &amp; Admin Portal</li>
+                <li>✓ MOREAI Custom Brain trained on your business</li>
+                <li>✓ Multi-Gateway Payment Engine</li>
+                <li>✓ Priority 24/7 Support &amp; Maintenance</li>
+              </ul>
+            </div>
+            <button class="btn-secondary" style="width:100%;" onclick="addToCart('saas-dashboard')">Add Package to Order</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4-STEP PROCESS TIMELINE -->
+    <div class="section-pad">
+      <div class="container">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> How We Work</div>
+        <h2 class="section-title">From Idea to Live System in 4 Simple Steps</h2>
+        <p class="section-sub">Clear communication, fixed pricing, and rapid delivery every time.</p>
+        <div class="process-grid">
+          <div class="process-card">
+            <div class="process-num">01</div>
+            <h4>Choose &amp; Order</h4>
+            <p>Pick your service or bundle, configure your order cart, and receive an instant itemized digital invoice.</p>
+          </div>
+          <div class="process-card">
+            <div class="process-num">02</div>
+            <h4>Instant Confirmation</h4>
+            <p>Complete payment via EcoCash, Paynow, Card, PayPal, or USDT — or send your order directly on WhatsApp/Telegram.</p>
+          </div>
+          <div class="process-card">
+            <div class="process-num">03</div>
+            <h4>Build &amp; Automate</h4>
+            <p>Our team builds your website, portal, or MOREAI assistant with live progress updates and fast revisions.</p>
+          </div>
+          <div class="process-card">
+            <div class="process-num">04</div>
+            <h4>Launch &amp; Grow</h4>
+            <p>Go live with full handover, staff training, and optional ongoing maintenance &amp; SEO growth support.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PORTFOLIO PREVIEW -->
+    <div class="section-pad bg-ice-2">
+      <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-bottom:28px;">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> Proven Track Record</div>
+            <h2 class="section-title">Systems Built &amp; Deployed by UNCLE MJ DIGITAL LAB</h2>
+          </div>
+          <button class="btn-secondary" onclick="switchView('portfolio')">View Full Portfolio →</button>
+        </div>
+        <div class="portfolio-grid" id="homePortfolioGrid"></div>
+      </div>
+    </div>
+
+    <!-- CTA BANNER (DARK NAVY) -->
+    <div class="section-pad">
+      <div class="container">
+        <div class="cta-banner">
+          <div>
+            <h2>Let's Build Something Great Together</h2>
+            <p>Whether you need a website, billing portal, mobile app, or AI automation — UNCLE MJ DIGITAL LAB delivers fast, reliably.</p>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <button class="btn-primary" onclick="switchView('services')">Start Your Order</button>
+            <a href="http://t.me/UNCLEMJbot" target="_blank" class="btn-dark-tron" style="text-decoration:none;">Telegram Support</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SERVICES VIEW ==================== -->
+  <section id="view-services" class="view-section">
+    <div class="section-pad">
+      <div class="container">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> 24+ DIGITAL SERVICES</div>
+        <h2 class="section-title">Explore Our Digital Solutions</h2>
+        <p class="section-sub">Filter by category, switch currencies, tap any card to flip for deliverables, and add directly to your order.</p>
+
+        <div class="services-toolbar">
+          <div class="search-input-wrap">
+            <svg class="search-icon-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input type="text" id="serviceSearchInput" class="search-input" placeholder="Search services (e.g. billing, MOREAI, website, virtual number)..." oninput="renderServicesCatalog()"/>
+          </div>
+          <div class="category-pills" id="categoryPills">
+            <button class="cat-pill active" data-cat="All" onclick="setServiceCategory('All')">All</button>
+            <button class="cat-pill" data-cat="Web & Apps" onclick="setServiceCategory('Web & Apps')">Web &amp; Apps</button>
+            <button class="cat-pill" data-cat="AI & Bots" onclick="setServiceCategory('AI & Bots')">AI &amp; Bots</button>
+            <button class="cat-pill" data-cat="Payments" onclick="setServiceCategory('Payments')">Payments</button>
+            <button class="cat-pill" data-cat="Virtual Numbers" onclick="setServiceCategory('Virtual Numbers')">Virtual Numbers</button>
+            <button class="cat-pill" data-cat="Growth & Security" onclick="setServiceCategory('Growth & Security')">Growth &amp; Security</button>
+          </div>
+          <div class="currency-switcher">
+            <button class="curr-btn active" data-curr="USD" onclick="setCurrency('USD')">USD $</button>
+            <button class="curr-btn" data-curr="GBP" onclick="setCurrency('GBP')">GBP £</button>
+            <button class="curr-btn" data-curr="ZAR" onclick="setCurrency('ZAR')">ZAR R</button>
+            <button class="curr-btn" data-curr="ZiG" onclick="setCurrency('ZiG')">ZiG</button>
+          </div>
+        </div>
+
+        <div class="services-grid" id="allServicesGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MOREAI VIEW ==================== -->
+  <section id="view-moreai" class="view-section">
+    <div class="section-pad">
+      <div class="container">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> MOREAI ASSISTANT</div>
+        <h2 class="section-title">MOREAI — Intelligent Business Automation</h2>
+        <p class="section-sub">Automate WhatsApp and Telegram replies, qualify leads, post statuses, and operate 24/7 with offline reliability.</p>
+
+        <div class="dark-tron-card" style="margin-bottom:36px;">
+          <div class="tron-grid">
+            <div>
+              <h3 style="font-size:26px;margin-bottom:12px;">Test MOREAI Live Simulator</h3>
+              <p style="color:#CBD5E1;margin-bottom:16px;">Switch between WhatsApp and Telegram mode, then click quick prompts or type your own message.</p>
+              <div style="display:grid;gap:10px;margin-bottom:20px;">
+                <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(0,212,255,0.25);border-radius:12px;padding:12px;display:flex;gap:10px;align-items:center;">
+                  <span style="color:var(--cyan);font-weight:900;">✓</span>
+                  <div><strong style="color:#FFF;">Offline Reliability</strong><div style="font-size:12.5px;color:#94A3B8;">Keeps answering when other tools drop out</div></div>
+                </div>
+                <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(0,212,255,0.25);border-radius:12px;padding:12px;display:flex;gap:10px;align-items:center;">
+                  <span style="color:var(--cyan);font-weight:900;">✓</span>
+                  <div><strong style="color:#FFF;">Status Auto-Posting</strong><div style="font-size:12.5px;color:#94A3B8;">Promotes offers &amp; updates on schedule</div></div>
+                </div>
+                <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(0,212,255,0.25);border-radius:12px;padding:12px;display:flex;gap:10px;align-items:center;">
+                  <span style="color:var(--cyan);font-weight:900;">✓</span>
+                  <div><strong style="color:#FFF;">Custom Brain Training</strong><div style="font-size:12.5px;color:#94A3B8;">Learns your prices, catalog &amp; booking flow</div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="chat-sim-box">
+              <div class="chat-sim-header">
+                <span style="font-weight:800;color:#FFF;">MOREAI Dedicated Console</span>
+                <div class="chat-platform-tabs">
+                  <button class="chat-tab-btn active" id="moreaiTabWA" onclick="setMoreaiPlatform('WhatsApp')">WhatsApp Mode</button>
+                  <button class="chat-tab-btn" id="moreaiTabTG" onclick="setMoreaiPlatform('Telegram')">Telegram Mode</button>
+                </div>
+              </div>
+              <div class="chat-messages" id="moreaiPageChat"></div>
+              <div class="chat-quick-prompts">
+                <span class="prompt-chip" onclick="sendMoreaiPageMsg('What are your opening hours?')">Opening hours?</span>
+                <span class="prompt-chip" onclick="sendMoreaiPageMsg('Send me package prices')">Package prices</span>
+                <span class="prompt-chip" onclick="sendMoreaiPageMsg('Book a consultation')">Book a consultation</span>
+              </div>
+              <div class="chat-input-row">
+                <input type="text" class="chat-input" id="moreaiPageInput" placeholder="Ask MOREAI anything..." onkeydown="if(event.key==='Enter') sendMoreaiPageChat()"/>
+                <button class="chat-send-btn" onclick="sendMoreaiPageChat()">Send</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BASIC VS CUSTOM BRAIN COMPARISON -->
+        <div class="packages-grid">
+          <div class="package-card">
+            <div>
+              <div style="font-size:12px;font-weight:800;color:var(--royal);text-transform:uppercase;">Starter Automation</div>
+              <h3 style="font-size:24px;margin:8px 0 12px;">MOREAI Basic</h3>
+              <div style="font-family:var(--mono-stack);font-size:34px;font-weight:900;color:var(--navy);margin-bottom:16px;">$15 <span style="font-size:13px;color:var(--slate-light);font-family:var(--font-stack);">one-time</span></div>
+              <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;font-size:14px;margin-bottom:22px;">
+                <li>✓ Instant auto-replies on WhatsApp &amp; Telegram</li>
+                <li>✓ FAQ &amp; pricing responder</li>
+                <li>✓ Fast 24-hour deployment</li>
+                <li>✓ Ready-to-use business templates</li>
+              </ul>
+            </div>
+            <button class="btn-secondary" style="width:100%;" onclick="addToCart('moreai-basic')">Order MOREAI Basic ($15)</button>
+          </div>
+
+          <div class="package-card popular">
+            <span class="pop-badge">★ Most Popular</span>
+            <div>
+              <div style="font-size:12px;font-weight:800;color:var(--electric);text-transform:uppercase;">Full Custom Intelligence</div>
+              <h3 style="font-size:24px;margin:8px 0 12px;">MOREAI Custom Brain</h3>
+              <div style="font-family:var(--mono-stack);font-size:34px;font-weight:900;color:var(--electric);margin-bottom:16px;">$30 <span style="font-size:13px;color:var(--slate-light);font-family:var(--font-stack);">one-time</span></div>
+              <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;font-size:14px;margin-bottom:22px;">
+                <li>✓ Trained specifically on your catalog &amp; rules</li>
+                <li>✓ Lead qualification &amp; order collection</li>
+                <li>✓ Automatic Status posting &amp; follow-ups</li>
+                <li>✓ Offline-resilient fallback &amp; priority support</li>
+              </ul>
+            </div>
+            <button class="btn-primary" style="width:100%;" onclick="addToCart('moreai-custom')">Order Custom Brain ($30)</button>
+          </div>
+
+          <div class="package-card">
+            <div>
+              <div style="font-size:12px;font-weight:800;color:var(--royal);text-transform:uppercase;">Channel &amp; Mini-App</div>
+              <h3 style="font-size:24px;margin:8px 0 12px;">Telegram Bots &amp; Mini-Apps</h3>
+              <div style="font-family:var(--mono-stack);font-size:34px;font-weight:900;color:var(--navy);margin-bottom:16px;">$35 <span style="font-size:13px;color:var(--slate-light);font-family:var(--font-stack);">from</span></div>
+              <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;font-size:14px;margin-bottom:22px;">
+                <li>✓ Interactive Telegram bot menus</li>
+                <li>✓ Mini-app storefront &amp; checkout</li>
+                <li>✓ Automated order alerts &amp; admin controls</li>
+                <li>✓ Integrated with MOREAI brain</li>
+              </ul>
+            </div>
+            <button class="btn-secondary" style="width:100%;" onclick="addToCart('telegram-bots')">Order Telegram Bot ($35)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIRTUAL NUMBERS VIEW ==================== -->
+  <section id="view-numbers" class="view-section">
+    <div class="section-pad">
+      <div class="container">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> VIRTUAL NUMBERS FROM $4.99</div>
+        <h2 class="section-title">Global Virtual Numbers for WhatsApp, Telegram &amp; SMS</h2>
+        <p class="section-sub">Search by country or tap any region card to request an instant virtual line. Prices vary by country and use.</p>
+
+        <div class="globe-card" style="margin-bottom:32px;">
+          <div class="globe-canvas-wrap" style="height:340px;">
+            <canvas id="globeCanvasPage" width="360" height="330"></canvas>
+          </div>
+          <div>
+            <h3 style="font-size:24px;margin-bottom:10px;">Interactive 3D Coverage Globe</h3>
+            <p style="color:#CBD5E1;font-size:14.5px;margin-bottom:16px;">
+              Drag to rotate the globe. Hover or tap glowing city pins to see local virtual number availability and instant activation times.
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <span style="background:rgba(0,212,255,0.15);border:1px solid rgba(0,212,255,0.35);color:var(--cyan);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800;">WhatsApp Ready</span>
+              <span style="background:rgba(0,212,255,0.15);border:1px solid rgba(0,212,255,0.35);color:var(--cyan);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800;">Telegram Ready</span>
+              <span style="background:rgba(0,212,255,0.15);border:1px solid rgba(0,212,255,0.35);color:var(--cyan);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800;">SMS Verification</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="services-toolbar">
+          <div class="search-input-wrap">
+            <svg class="search-icon-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input type="text" id="numberCountrySearch" class="search-input" placeholder="Search country (e.g. UK, Zimbabwe, USA, Canada, UAE)..." oninput="renderCountryCards()"/>
+          </div>
+        </div>
+
+        <div class="services-grid" id="countryCardsGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PORTFOLIO VIEW ==================== -->
+  <section id="view-portfolio" class="view-section">
+    <div class="section-pad">
+      <div class="container">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> PORTFOLIO SHOWCASE</div>
+        <h2 class="section-title">Completed Digital Systems</h2>
+        <p class="section-sub">Explore live-style device mockups of platforms engineered by UNCLE MJ DIGITAL LAB.</p>
+        <div class="portfolio-grid" id="fullPortfolioGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PARTNERS & ADS VIEW ==================== -->
+  <section id="view-partners" class="view-section">
+    <div class="section-pad">
+      <div class="container">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> PARTNERS, BUNDLES &amp; PROMOTIONS</div>
+        <h2 class="section-title">Save More with Bundle Discounts &amp; Partner Perks</h2>
+        <p class="section-sub">Automatic bundle savings apply in your Order Cart — plus exclusive reseller &amp; affiliate opportunities.</p>
+
+        <div class="packages-grid" style="margin-bottom:36px;">
+          <div class="package-card">
+            <div>
+              <span class="eyebrow">Bundle Saver</span>
+              <h3 style="font-size:24px;margin:6px 0 10px;">10% Off Any 2 Services</h3>
+              <p style="font-size:14px;color:var(--slate);margin-bottom:18px;">Combine any two services — such as a Website + MOREAI Assistant or Billing System + Virtual Number — and save 10% automatically.</p>
+            </div>
+            <button class="btn-secondary" onclick="switchView('services')">Build a 2-Service Bundle</button>
+          </div>
+          <div class="package-card popular">
+            <span class="pop-badge">★ Best Value</span>
+            <div>
+              <span class="eyebrow">Power Bundle</span>
+              <h3 style="font-size:24px;margin:6px 0 10px;">15% Off 3+ Services</h3>
+              <p style="font-size:14px;color:var(--slate);margin-bottom:18px;">Launch a complete business ecosystem with 3 or more services and receive 15% off your entire order total.</p>
+            </div>
+            <button class="btn-primary" onclick="switchView('services')">Build a 3+ Service Bundle</button>
+          </div>
+          <div class="package-card">
+            <div>
+              <span class="eyebrow">Reseller &amp; Affiliate</span>
+              <h3 style="font-size:24px;margin:6px 0 10px;">Partner Program</h3>
+              <p style="font-size:14px;color:var(--slate);margin-bottom:18px;">Refer businesses or resell digital solutions under your own brand. Earn competitive commissions and priority build slots.</p>
+            </div>
+            <button class="btn-secondary" onclick="openPartnerInquiry()">Apply as Partner</button>
+          </div>
+        </div>
+
+        <div class="dark-tron-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;">
+            <div>
+              <h3 style="font-size:24px;margin-bottom:8px;">Promotional Campaign Spotlight — 2026 Growth Drive</h3>
+              <p style="color:#CBD5E1;max-width:620px;">Free domain &amp; business email setup included on all Website Development orders above $149 this month.</p>
+            </div>
+            <button class="btn-dark-tron" onclick="addToCart('corporate-website')">Claim Promo Bundle</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ACCOUNT VIEW ==================== -->
+  <section id="view-account" class="view-section">
+    <div class="section-pad bg-ice">
+      <div class="container">
+        <div class="account-card">
+          <div id="authArea">
+            <div style="text-align:center;margin-bottom:20px;">
+              <div class="eyebrow" style="margin-bottom:10px;"><span class="eyebrow-dot"></span> CLIENT PORTAL</div>
+              <h2 style="font-size:28px;font-weight:900;">Access Your UNCLE MJ Digital Lab Account</h2>
+              <p style="font-size:14px;color:var(--slate);margin-top:6px;">Sign up with Google first, then set your Username &amp; Password to unlock your client dashboard.</p>
+            </div>
+
+            <div class="auth-tabs">
+              <button class="auth-tab active" id="tabNewUser" onclick="switchAuthTab('new')">New User (Google First)</button>
+              <button class="auth-tab" id="tabReturnUser" onclick="switchAuthTab('return')">Returning User Login</button>
+            </div>
+
+            <!-- NEW USER FLOW -->
+            <div id="authNewFlow">
+              <button class="btn-google" onclick="simulateGoogleAuth()">
+                <svg width="20" height="20" viewBox="0 0 48 48">
+                  <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                  <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                  <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                  <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                </svg>
+                Continue with Google
+              </button>
+              <div id="googleUsernameStep" style="display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--border-blue);">
+                <div style="font-weight:800;color:#16A34A;margin-bottom:10px;">✓ Google Verified: client@gmail.com — Set your Username &amp; Password</div>
+                <input type="text" id="regUsername" class="form-input" placeholder="Choose a Username (e.g. tendai_zm)"/>
+                <input type="password" id="regPassword" class="form-input" placeholder="Create a Password (min 6 characters)" oninput="updatePassStrength(this.value)"/>
+                <div class="strength-bar"><div class="strength-fill" id="passStrengthFill"></div></div>
+                <button class="btn-primary" style="width:100%;" onclick="completeRegistration()">Complete Setup &amp; Open Dashboard</button>
+              </div>
+            </div>
+
+            <!-- RETURNING USER FLOW -->
+            <div id="authReturnFlow" style="display:none;">
+              <button class="btn-google" onclick="loginGoogleReturning()">
+                <svg width="20" height="20" viewBox="0 0 48 48">
+                  <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                  <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                  <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                  <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                </svg>
+                Continue with Google
+              </button>
+              <div style="text-align:center;font-size:12px;color:var(--slate-light);margin:10px 0;">— OR SIGN IN WITH USERNAME —</div>
+              <input type="text" id="loginUsername" class="form-input" placeholder="Username"/>
+              <input type="password" id="loginPassword" class="form-input" placeholder="Password"/>
+              <button class="btn-primary" style="width:100%;" onclick="loginWithUsername()">Sign In to Dashboard</button>
+            </div>
+          </div>
+
+          <!-- CLIENT DASHBOARD (UNLOCKED) -->
+          <div id="clientDashboardArea" style="display:none;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border-blue);">
+              <div>
+                <div class="eyebrow" style="margin-bottom:6px;"><span class="eyebrow-dot"></span> CLIENT DASHBOARD</div>
+                <h3 style="font-size:24px;font-weight:900;">Welcome, <span id="dashUsername">Client</span></h3>
+              </div>
+              <button class="btn-secondary" onclick="logoutAccount()">Sign Out</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:22px;">
+              <div style="background:var(--ice-1);border:1px solid var(--border-blue);border-radius:14px;padding:16px;">
+                <div style="font-size:12px;font-weight:800;color:var(--royal);">REFERRAL CODE</div>
+                <div style="font-family:var(--mono-stack);font-size:18px;font-weight:900;color:var(--navy);margin:6px 0;">UMJ-REF-2026</div>
+                <div style="font-size:12px;color:var(--slate);">Share to earn partner discounts</div>
+              </div>
+              <div style="background:var(--ice-1);border:1px solid var(--border-blue);border-radius:14px;padding:16px;">
+                <div style="font-size:12px;font-weight:800;color:var(--royal);">ACTIVE ORDERS</div>
+                <div style="font-family:var(--mono-stack);font-size:22px;font-weight:900;color:var(--electric);margin:6px 0;" id="dashOrderCount">0</div>
+                <div style="font-size:12px;color:var(--slate);">Tracked in real time</div>
+              </div>
+              <div style="background:var(--ice-1);border:1px solid var(--border-blue);border-radius:14px;padding:16px;">
+                <div style="font-size:12px;font-weight:800;color:var(--royal);">SUPPORT CHANNEL</div>
+                <div style="font-weight:800;color:var(--navy);margin:6px 0;font-size:14px;">WhatsApp &amp; Telegram</div>
+                <div style="font-size:12px;color:var(--slate);">Priority build updates</div>
+              </div>
+            </div>
+            <h4 style="font-size:16px;font-weight:800;margin-bottom:10px;">Saved Order History</h4>
+            <div id="dashOrdersList" style="font-size:13.5px;color:var(--slate);">No orders yet. Add a service from the catalog to get started.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CHECKOUT / ORDER VIEW ==================== -->
+  <section id="view-checkout" class="view-section">
+    <div class="section-pad bg-ice">
+      <div class="container">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> SECURE ORDER &amp; CHECKOUT</div>
+        <h2 class="section-title">Complete Your Order</h2>
+        <p class="section-sub">Bundle discounts (10% off 2 services, 15% off 3+ services) are calculated automatically.</p>
+
+        <div class="checkout-grid">
+          <!-- LEFT: FORM & PAYMENT METHODS -->
+          <div class="checkout-panel">
+            <h3 style="font-size:18px;font-weight:800;margin-bottom:14px;">1. Customer Details</h3>
+            <input type="text" id="custName" class="form-input" placeholder="Full Name / Business Name" value="Client"/>
+            <input type="text" id="custContact" class="form-input" placeholder="WhatsApp Number or Email (e.g. +263 780 833 935)" value="+263 780 833 935"/>
+            <input type="text" id="custNotes" class="form-input" placeholder="Project notes or requirements (optional)"/>
+
+            <h3 style="font-size:18px;font-weight:800;margin:22px 0 10px;">2. Select Payment Method</h3>
+            <div class="payment-methods-grid" id="checkoutPaymentGrid"></div>
+
+            <!-- Dynamic payment detail box -->
+            <div id="paymentDetailBox" style="background:var(--ice-1);border:1.5px solid rgba(0,102,255,0.22);border-radius:14px;padding:14px;margin-bottom:18px;font-size:13.5px;"></div>
+
+            <h3 style="font-size:18px;font-weight:800;margin:18px 0 10px;">3. Promo Code</h3>
+            <div style="display:flex;gap:10px;margin-bottom:18px;">
+              <input type="text" id="promoCodeInput" class="form-input" style="margin-bottom:0;" placeholder="Enter promo code (e.g. UMJ10)"/>
+              <button class="btn-secondary" onclick="applyPromoCode()">Apply</button>
+            </div>
+
+            <button class="btn-primary" style="width:100%;font-size:16px;padding:16px;" onclick="generateInvoice()">
+              Generate Digital Invoice &amp; Confirm Order
+            </button>
+          </div>
+
+          <!-- RIGHT: ORDER SUMMARY & INVOICE -->
+          <div class="checkout-panel">
+            <h3 style="font-size:18px;font-weight:800;margin-bottom:14px;">Order Summary</h3>
+            <div id="checkoutSummaryList" style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px;"></div>
+            <div style="border-top:1px solid var(--border-blue);padding-top:14px;font-family:var(--mono-stack);font-size:14px;" id="checkoutTotals"></div>
+
+            <!-- Printable Digital Invoice Area -->
+            <div id="invoiceOutputBox" style="display:none;margin-top:20px;padding:18px;border-radius:14px;background:#040B1A;color:#FFF;border:1.5px solid var(--cyan);">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span style="font-family:var(--mono-stack);font-weight:900;color:var(--cyan);" id="invoiceCodeDisplay">UMJ-2026-1001</span>
+                <span style="font-size:11px;background:#16A34A;padding:3px 9px;border-radius:999px;font-weight:800;">INVOICE READY</span>
+              </div>
+              <div id="invoiceSummaryText" style="font-size:13px;color:#CBD5E1;margin-bottom:14px;"></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn-dark-tron" style="padding:9px 14px;font-size:12.5px;" onclick="window.print()">Print / Save Invoice</button>
+                <button class="btn-dark-tron" style="padding:9px 14px;font-size:12.5px;" onclick="sendOrderToWhatsApp()">Send Order on WhatsApp</button>
+                <a href="http://t.me/UNCLEMJbot" target="_blank" class="btn-dark-tron" style="padding:9px 14px;font-size:12.5px;text-decoration:none;">Send on Telegram</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SUPPORT & LEGAL VIEW ==================== -->
+  <section id="view-support" class="view-section">
+    <div class="section-pad">
+      <div class="container">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> SUPPORT &amp; LEGAL</div>
+        <h2 class="section-title">How Can We Help You Today?</h2>
+        <p class="section-sub">Search frequently asked questions, send an inquiry, or connect directly via WhatsApp, Telegram, or Phone.</p>
+
+        <div class="checkout-grid">
+          <div>
+            <input type="text" id="faqSearchInput" class="form-input" placeholder="Search FAQs (e.g. delivery, EcoCash, MOREAI, refund)..." oninput="filterFAQs()"/>
+            <div id="faqContainer"></div>
+
+            <!-- Legal Tabs -->
+            <div class="checkout-panel" style="margin-top:24px;">
+              <div class="auth-tabs">
+                <button class="auth-tab active" onclick="showLegalTab('terms', this)">Terms of Service</button>
+                <button class="auth-tab" onclick="showLegalTab('privacy', this)">Privacy Policy</button>
+                <button class="auth-tab" onclick="showLegalTab('refund', this)">Refund Policy</button>
+              </div>
+              <div id="legalContent" style="font-size:13.5px;color:var(--slate);line-height:1.6;"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="checkout-panel" style="margin-bottom:20px;">
+              <h3 style="font-size:19px;font-weight:800;margin-bottom:12px;">Send an Inquiry</h3>
+              <input type="text" id="inqName" class="form-input" placeholder="Your Name"/>
+              <input type="text" id="inqContact" class="form-input" placeholder="WhatsApp / Email"/>
+              <textarea id="inqMessage" class="form-input" rows="4" placeholder="Describe what you need..."></textarea>
+              <button class="btn-primary" style="width:100%;" onclick="submitInquiry()">Send Inquiry</button>
+              <div id="inqFeedback" style="display:none;margin-top:10px;font-weight:800;color:#16A34A;font-size:13.5px;"></div>
+            </div>
+
+            <div class="checkout-panel">
+              <h3 style="font-size:19px;font-weight:800;margin-bottom:12px;">Direct Contact Cards</h3>
+              <div style="display:flex;flex-direction:column;gap:10px;font-size:13.5px;">
+                <div><strong>Email:</strong> <a href="mailto:lilmjk0fficial@gmail.com" style="color:var(--electric);">lilmjk0fficial@gmail.com</a></div>
+                <div><strong>Zimbabwe Phone:</strong> <a href="tel:+263780833935" style="color:var(--electric);">+263 780 833 935</a></div>
+                <div><strong>UK Phone:</strong> <a href="tel:+447349704822" style="color:var(--electric);">+44 7349 704822</a></div>
+                <div><strong>Telegram Support:</strong> <a href="http://t.me/UNCLEMJbot" target="_blank" style="color:var(--electric);">http://t.me/UNCLEMJbot</a></div>
+                <div><strong>WhatsApp Channel:</strong> <a href="https://chat.whatsapp.com/Lx4CyAh9Q5zFA5z2S48vjO?s=cl&p=a&iam=2" target="_blank" style="color:var(--electric);">Join WhatsApp Channel</a></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- FOOTER (DEEP NAVY) -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="brand-logo" style="margin-bottom:12px;" onclick="switchView('home')">
+          <div class="logo-badge">
+            <svg viewBox="0 0 48 48" width="38" height="38">
+              <rect x="3" y="3" width="42" height="42" rx="13" fill="#FFFFFF" stroke="#00D4FF" stroke-width="2.2"/>
+              <path d="M11 34V14h5.5l7.5 11 7.5-11H37v20h-5.5V22.5L26 32h-4L16.5 22.5V34H11z" fill="#040B1A"/>
+              <path d="M35.5 14H41v14.5c0 3.8-2.8 6-6.5 6-2.2 0-4.1-.7-5.4-2l2.5-3.3c.8.7 1.7 1.1 2.7 1.1 1.3 0 2.2-.8 2.2-2.3V14z" fill="#0066FF"/>
+            </svg>
+          </div>
+          <div class="brand-text-wrap">
+            <div class="brand-title" style="color:#FFF;">UNCLE MJ <span style="color:var(--cyan);">DIGITAL LAB</span></div>
+            <div class="brand-sub" style="color:#93C5FD;">Build • Automate • Grow</div>
+          </div>
+        </div>
+        <p style="font-size:13.5px;color:#94A3B8;margin-bottom:14px;">
+          Your one-stop digital solutions partner. Websites, apps, billing systems, MOREAI automation, virtual numbers, and multi-gateway payment integration.
+        </p>
+      </div>
+
+      <div>
+        <h4>Quick Navigation</h4>
+        <ul class="footer-links">
+          <li><button onclick="switchView('home')">Home</button></li>
+          <li><button onclick="switchView('services')">All Services (24+)</button></li>
+          <li><button onclick="switchView('moreai')">MOREAI Assistant</button></li>
+          <li><button onclick="switchView('numbers')">Virtual Numbers</button></li>
+          <li><button onclick="switchView('portfolio')">Portfolio</button></li>
+          <li><button onclick="switchView('partners')">Partners &amp; Ads</button></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Client Tools</h4>
+        <ul class="footer-links">
+          <li><button onclick="switchView('account')">Client Account</button></li>
+          <li><button onclick="switchView('checkout')">Checkout &amp; Invoice</button></li>
+          <li><button onclick="switchView('support')">Support &amp; FAQ</button></li>
+          <li><button onclick="openCart()">Order Cart Drawer</button></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Direct Contact</h4>
+        <ul class="footer-links">
+          <li><a href="mailto:lilmjk0fficial@gmail.com" style="color:#CBD5E1;text-decoration:none;">lilmjk0fficial@gmail.com</a></li>
+          <li><a href="tel:+263780833935" style="color:#CBD5E1;text-decoration:none;">Zimbabwe: +263 780 833 935</a></li>
+          <li><a href="tel:+447349704822" style="color:#CBD5E1;text-decoration:none;">UK: +44 7349 704822</a></li>
+          <li><a href="http://t.me/UNCLEMJbot" target="_blank" style="color:var(--cyan);text-decoration:none;">Telegram: t.me/UNCLEMJbot</a></li>
+          <li><a href="https://chat.whatsapp.com/Lx4CyAh9Q5zFA5z2S48vjO?s=cl&p=a&iam=2" target="_blank" style="color:var(--cyan);text-decoration:none;">WhatsApp Channel</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div>© 2026 UNCLE MJ DIGITAL LAB. All rights reserved.</div>
+      <div>Build • Automate • Grow — Zimbabwe • UK • Global</div>
+    </div>
+  </div>
+</footer>
+
+<!-- FLOATING QUICK ACTION DOCK -->
+<div class="quick-dock" id="quickDock">
+  <div class="dock-menu">
+    <a href="https://chat.whatsapp.com/Lx4CyAh9Q5zFA5z2S48vjO?s=cl&p=a&iam=2" target="_blank" class="dock-item">
+      <span style="color:#16A34A;font-weight:900;">WA</span> WhatsApp Channel
+    </a>
+    <a href="http://t.me/UNCLEMJbot" target="_blank" class="dock-item">
+      <span style="color:#0066FF;font-weight:900;">TG</span> Telegram Support
+    </a>
+    <a href="tel:+263780833935" class="dock-item">
+      <span style="color:#7C3AED;font-weight:900;">☎</span> +263 780 833 935
+    </a>
+    <a href="mailto:lilmjk0fficial@gmail.com" class="dock-item">
+      <span style="color:#EA4335;font-weight:900;">✉</span> Email Support
+    </a>
+  </div>
+  <button class="dock-toggle-btn" onclick="document.getElementById('quickDock').classList.toggle('open')" title="Quick Contact">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+  </button>
+</div>
+
+<!-- CART DRAWER -->
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="closeCart()"></div>
+<aside class="cart-drawer" id="cartDrawer">
+  <div class="drawer-header">
+    <h3 style="font-size:18px;font-weight:900;">Your Order Cart</h3>
+    <button onclick="closeCart()" style="background:none;border:none;font-size:22px;cursor:pointer;color:var(--navy);">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-footer">
+    <div id="drawerTotals" style="font-family:var(--mono-stack);font-weight:900;margin-bottom:12px;"></div>
+    <button class="btn-primary" style="width:100%;" onclick="closeCart(); switchView('checkout');">Proceed to Checkout →</button>
+  </div>
+</aside>
+
+<script>
+/* ==================== DATA: 24 SERVICES ==================== */
+const SERVICES = [
+  { id: 'moreai-basic', name: 'MOREAI Basic', cat: 'AI & Bots', price: 15, priceLabel: '$15 one-time', desc: 'Ready-to-deploy automated assistant for WhatsApp and Telegram with instant FAQ replies.', deliverables: ['WhatsApp & Telegram auto-reply', 'FAQ & pricing responses', '24-hour setup'], turnaround: '24 Hours', featured: false },
+  { id: 'moreai-custom', name: 'MOREAI Custom Brain', cat: 'AI & Bots', price: 30, priceLabel: '$30 one-time', desc: 'Trained specifically on your business catalog, booking rules, and sales flow. Most Popular!', deliverables: ['Trained on your catalog', 'Lead qualification & order capture', 'Status auto-posting & offline fallback'], turnaround: '24-48 Hours', featured: true },
+  { id: 'virtual-numbers', name: 'Virtual Numbers', cat: 'Virtual Numbers', price: 4.99, priceLabel: 'from $4.99', desc: 'Verified international virtual numbers for WhatsApp, Telegram, and SMS verification.', deliverables: ['Zimbabwe, UK, USA, South Africa & more', 'WhatsApp & Telegram ready', 'Instant activation'], turnaround: '5-30 Mins', featured: false },
+  { id: 'whatsapp-bots', name: 'WhatsApp Bots & Automation', cat: 'AI & Bots', price: 20, priceLabel: 'from $20', desc: 'Automate customer replies, catalog sharing, and order confirmations on WhatsApp.', deliverables: ['Custom automated flows', 'Order notifications', 'Staff handover triggers'], turnaround: '1-2 Days', featured: false },
+  { id: 'telegram-bots', name: 'Telegram Bots & Mini-Apps', cat: 'AI & Bots', price: 35, priceLabel: 'from $35', desc: 'Interactive Telegram bots and mini-app storefronts with integrated checkout.', deliverables: ['Interactive bot menus', 'Mini-app storefront', 'Admin alert controls'], turnaround: '2-3 Days', featured: false },
+  { id: 'landing-website', name: 'Simple Landing Website', cat: 'Web & Apps', price: 79, priceLabel: 'from $79', desc: 'High-converting single-page business website with mobile-first design and lead capture.', deliverables: ['Responsive one-page design', 'WhatsApp & inquiry form', 'Fast loading & SEO basics'], turnaround: '1-2 Days', featured: true },
+  { id: 'website-development', name: 'Website Development', cat: 'Web & Apps', price: 149, priceLabel: 'from $149', desc: 'Custom multi-section business website tailored to your brand and services.', deliverables: ['Custom UI/UX design', 'Up to 6 core pages', 'Business email integration'], turnaround: '2-4 Days', featured: false },
+  { id: 'ecommerce-store', name: 'E-Commerce Online Store', cat: 'Web & Apps', price: 250, priceLabel: 'from $250', desc: 'Complete online store with product catalog, cart, checkout, and order management.', deliverables: ['Product catalog & search', 'Mobile money & card checkout', 'Order management panel'], turnaround: '3-5 Days', featured: true },
+  { id: 'corporate-website', name: 'Corporate Multi-Page Website', cat: 'Web & Apps', price: 299, priceLabel: 'from $299', desc: 'Enterprise-grade corporate website with service pages, team profiles, and news portal.', deliverables: ['Unlimited core pages', 'Admin content manager', 'Speed & security hardening'], turnaround: '4-6 Days', featured: false },
+  { id: 'mobile-app', name: 'Mobile App (Android & iOS)', cat: 'Web & Apps', price: 499, priceLabel: 'from $499', desc: 'Cross-platform mobile application with push alerts, user accounts, and payments.', deliverables: ['Android & iOS builds', 'Push notifications & auth', 'Payment gateway integration'], turnaround: '7-14 Days', featured: false },
+  { id: 'saas-dashboard', name: 'SaaS Dashboard & Admin Portal', cat: 'Web & Apps', price: 399, priceLabel: 'from $399', desc: 'Custom SaaS platform with role-based admin portals, analytics, and subscription billing.', deliverables: ['Multi-role admin portal', 'Live charts & reporting', 'Subscription management'], turnaround: '6-10 Days', featured: false },
+  { id: 'billing-systems', name: 'Online Billing Systems', cat: 'Payments', price: 100, priceLabel: '$100 | Pro $120', desc: 'Automated invoicing, receipt generation, and payment tracking for your business.', deliverables: ['Instant invoice generator', 'Client payment portal', 'Daily & monthly reports'], turnaround: '2-3 Days', featured: false },
+  { id: 'payment-systems', name: 'Online Payment Systems', cat: 'Payments', price: 150, priceLabel: 'from $150', desc: 'Secure online checkout accepting local mobile money, cards, and international methods.', deliverables: ['Multi-method checkout', 'Automated payment verification', 'Receipt notifications'], turnaround: '3-4 Days', featured: false },
+  { id: 'paynow-integration', name: 'Paynow & Multi-Gateway Integration', cat: 'Payments', price: 120, priceLabel: 'from $120', desc: 'Connect EcoCash, OneMoney, Visa, Mastercard, and international gateways seamlessly.', deliverables: ['Paynow & mobile money setup', 'Card & PayPal routing', 'Webhook order updates'], turnaround: '1-3 Days', featured: false },
+  { id: 'registration-portals', name: 'Registration Portals', cat: 'Web & Apps', price: 100, priceLabel: 'from $100', desc: 'Online registration and application portals for schools, events, and organizations.', deliverables: ['Custom application forms', 'Document uploads', 'Exportable attendee database'], turnaround: '2-3 Days', featured: false },
+  { id: 'booking-systems', name: 'Booking Systems', cat: 'Web & Apps', price: 100, priceLabel: '$100 | Full Portal $150', desc: 'Appointment scheduling and reservation system with automated confirmations.', deliverables: ['Real-time slot calendar', 'SMS / WhatsApp reminders', 'Staff schedule dashboard'], turnaround: '2-4 Days', featured: false },
+  { id: 'ticketing-systems', name: 'Ticketing Systems (QR Codes)', cat: 'Web & Apps', price: 120, priceLabel: 'from $120', desc: 'Digital event ticketing with scannable QR codes and instant gate verification.', deliverables: ['QR code ticket generator', 'Scanner check-in view', 'Sales & attendance analytics'], turnaround: '2-3 Days', featured: false },
+  { id: 'ai-integrations', name: 'AI Integrations & Custom Solutions', cat: 'AI & Bots', price: 200, priceLabel: 'from $200 | Suite $300', desc: 'Custom AI workflows embedded directly into your website or customer support channels.', deliverables: ['Custom AI knowledge base', 'Automated document & quote drafts', 'Multi-channel deployment'], turnaround: '3-5 Days', featured: false },
+  { id: 'pos-inventory', name: 'POS & Inventory System', cat: 'Payments', price: 220, priceLabel: 'from $220', desc: 'Point-of-sale and stock control system with barcode support and low-stock alerts.', deliverables: ['Fast POS cashier screen', 'Live stock levels & alerts', 'Daily sales reconciliation'], turnaround: '3-5 Days', featured: false },
+  { id: 'brand-uiux', name: 'Brand Identity & UI/UX Kit', cat: 'Growth & Security', price: 90, priceLabel: 'from $90', desc: 'Complete visual identity including vector logo, color system, and UI components.', deliverables: ['Vector logo & brand badge', 'Color & typography guide', 'Social & invoice templates'], turnaround: '1-3 Days', featured: false },
+  { id: 'seo-speed', name: 'SEO & Speed Optimization', cat: 'Growth & Security', price: 85, priceLabel: 'from $85', desc: 'Boost search rankings and loading speed so customers find and trust you faster.', deliverables: ['Core speed optimization', 'Meta & structured data setup', 'Search console indexing'], turnaround: '1-2 Days', featured: false },
+  { id: 'domain-email-ssl', name: 'Domain, Business Email & SSL', cat: 'Growth & Security', price: 60, priceLabel: 'from $60', desc: 'Professional domain registration, branded email accounts, and encrypted SSL certificate.', deliverables: ['Custom domain setup', 'Business email configuration', 'HTTPS/SSL security lock'], turnaround: 'Same Day', featured: false },
+  { id: 'cybersecurity', name: 'Cybersecurity Audit & Hardening', cat: 'Growth & Security', price: 180, priceLabel: 'from $180', desc: 'Comprehensive security checkup, firewall rules, and vulnerability protection.', deliverables: ['Full security vulnerability scan', 'Malware & firewall hardening', 'Backup & recovery setup'], turnaround: '2-4 Days', featured: false },
+  { id: 'maintenance', name: 'Maintenance & Support', cat: 'Growth & Security', price: 45, priceLabel: 'from $45/month', desc: 'Continuous updates, backups, and priority support to keep your systems running 24/7.', deliverables: ['Regular backups & updates', 'Priority bug fixes', 'Monthly health report'], turnaround: 'Ongoing Monthly', featured: false }
+];
+
+const CURRENCIES = {
+  USD: { symbol: '$', rate: 1 },
+  GBP: { symbol: '£', rate: 0.79 },
+  ZAR: { symbol: 'R', rate: 14.6 },
+  ZiG: { symbol: 'ZiG ', rate: 13.6 }
+};
+
+let currentCurrency = 'USD';
+let currentCategory = 'All';
+let cart = [];
+
+/* ==================== PAYMENT BRAND SVG ICONS ==================== */
+const PAYMENT_BRANDS = [
+  { name: 'Visa', svg: '<svg width="34" height="20" viewBox="0 0 34 20"><rect width="34" height="20" rx="4" fill="#1A1F71"/><text x="17" y="14" text-anchor="middle" fill="#FFF" font-size="10" font-weight="900" font-family="sans-serif">VISA</text></svg>' },
+  { name: 'Mastercard', svg: '<svg width="34" height="20" viewBox="0 0 34 20"><rect width="34" height="20" rx="4" fill="#111827"/><circle cx="13" cy="10" r="6" fill="#EB001B"/><circle cx="21" cy="10" r="6" fill="#F79E1B" fill-opacity="0.85"/></svg>' },
+  { name: 'EcoCash', svg: '<svg width="34" height="20" viewBox="0 0 34 20"><rect width="34" height="20" rx="4" fill="#0052CC"/><text x="17" y="13" text-anchor="middle" fill="#FFF" font-size="7.5" font-weight="900" font-family="sans-serif">EcoCash</text></svg>' },
+  { name: 'OneMoney', svg: '<svg width="34" height="20" viewBox="0 0 34 20"><rect width="34" height="20" rx="4" fill="#0066FF"/><text x="17" y="13" text-anchor="middle" fill="#FFF" font-size="7" font-weight="900" font-family="sans-serif">OneMoney</text></svg>' },
+  { name: 'Telecash', svg: '<svg width="34" height="20" viewBox="0 0 34 20"><rect width="34" height="20" rx="4" fill="#00A3FF"/><text x="17" y="13" text-anchor="middle" fill="#040B1A" font-size="7.5" font-weight="900" font-family="sans-serif">Telecash</text></svg>' },
+  { name: 'InnBucks', svg: '<svg width="34" height="20" viewBox="0 0 34 20"><rect width="34" height="20" rx="4" fill="#040B1A"/><text x="17" y="13" text-anchor="middle" fill="#00D4FF" font-size="7.5" font-weight="900" font-family="sans-serif">InnBucks</text></svg>' },
+  { name: 'ZimSwitch / ZIPIT', svg: '<svg width="34" height="20" viewBox="0 0 34 20"><rect width="34" height="20" rx="4" fill="#0052CC"/><text x="17" y="13" text-anchor="middle" fill="#FFF" font-size="7" font-weight="900" font-family="sans-serif">ZIPIT</text></svg>' },
+  { name: 'PayPal', svg: '<svg width="34" height="20" viewBox="0 0 34 20"><rect width="34" height="20" rx="4" fill="#003087"/><text x="17" y="13" text-anchor="middle" fill="#00A3FF" font-size="8.5" font-weight="900" font-family="sans-serif">PayPal</text></svg>' },
+  { name: 'USDT (TRC20)', svg: '<svg width="34" height="20" viewBox="0 0 34 20"><rect width="34" height="20" rx="4" fill="#009393"/><text x="17" y="13" text-anchor="middle" fill="#FFF" font-size="7.5" font-weight="900" font-family="sans-serif">USDT</text></svg>' },
+  { name: 'Bitcoin', svg: '<svg width="34" height="20" viewBox="0 0 34 20"><rect width="34" height="20" rx="4" fill="#F7931A"/><text x="17" y="13.5" text-anchor="middle" fill="#FFF" font-size="9.5" font-weight="900" font-family="sans-serif">₿ BTC</text></svg>' },
+  { name: 'Ethereum', svg: '<svg width="34" height="20" viewBox="0 0 34 20"><rect width="34" height="20" rx="4" fill="#3C3C3D"/><text x="17" y="13.5" text-anchor="middle" fill="#A3A3FF" font-size="8.5" font-weight="900" font-family="sans-serif">Ξ ETH</text></svg>' },
+  { name: 'Mukuru', svg: '<svg width="34" height="20" viewBox="0 0 34 20"><rect width="34" height="20" rx="4" fill="#E11D48"/><text x="17" y="13" text-anchor="middle" fill="#FFF" font-size="7.5" font-weight="900" font-family="sans-serif">Mukuru</text></svg>' },
+  { name: 'WorldRemit', svg: '<svg width="34" height="20" viewBox="0 0 34 20"><rect width="34" height="20" rx="4" fill="#FF5A00"/><text x="17" y="13" text-anchor="middle" fill="#FFF" font-size="6.5" font-weight="900" font-family="sans-serif">WorldRemit</text></svg>' },
+  { name: 'Remitly', svg: '<svg width="34" height="20" viewBox="0 0 34 20"><rect width="34" height="20" rx="4" fill="#0066FF"/><text x="17" y="13" text-anchor="middle" fill="#FFF" font-size="7.5" font-weight="900" font-family="sans-serif">Remitly</text></svg>' }
+];
+
+/* ==================== INIT MARQUEE ==================== */
+function initMarquee() {
+  const track = document.getElementById('marqueeTrack');
+  const html = PAYMENT_BRANDS.map(p => `<div class="pay-pill">${p.svg}<span>${p.name}</span></div>`).join('');
+  track.innerHTML = html + html;
+}
+
+/* ==================== FORMAT PRICE ==================== */
+function formatPrice(usd) {
+  const c = CURRENCIES[currentCurrency];
+  const converted = usd * c.rate;
+  const formatted = converted % 1 === 0 ? converted.toFixed(0) : converted.toFixed(2);
+  return `${c.symbol}${formatted}`;
+}
+
+function getPriceDisplay(service) {
+  if (currentCurrency === 'USD') return service.priceLabel;
+  const c = CURRENCIES[currentCurrency];
+  const conv = (service.price * c.rate);
+  const num = conv % 1 === 0 ? conv.toFixed(0) : conv.toFixed(2);
+  return `${c.symbol}${num}`;
+}
+
+/* ==================== RENDER SERVICE CARDS ==================== */
+function createServiceCardHTML(s) {
+  const iconSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12h8M12 8v8"/></svg>`;
+  return `
+    <div class="flip-card ${s.featured ? 'featured' : ''}" onclick="this.classList.toggle('flipped')">
+      <div class="flip-card-inner">
+        <div class="flip-front">
+          <div>
+            <div class="card-top-row">
+              <div class="service-icon-badge">${iconSvg}</div>
+              <span class="price-pill">${getPriceDisplay(s)}</span>
+            </div>
+            <h3 class="service-card-title">${s.name}</h3>
+            <p class="service-card-desc">${s.desc}</p>
+          </div>
+          <div class="flip-hint">
+            <span>Tap to flip details</span>
+            <span>↻</span>
+          </div>
+        </div>
+        <div class="flip-back" onclick="event.stopPropagation()">
+          <div>
+            <div class="back-title">${s.name}</div>
+            <span class="turnaround-tag">⏱ ${s.turnaround}</span>
+            <ul class="deliverable-list">
+              ${s.deliverables.map(d => `<li>${d}</li>`).join('')}
+            </ul>
+          </div>
+          <button class="btn-add-order" onclick="event.stopPropagation(); addToCart('${s.id}')">
+            + Add to Order • ${getPriceDisplay(s)}
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderFeaturedServices() {
+  const grid = document.getElementById('featuredServicesGrid');
+  const featured = SERVICES.filter(s => s.featured).slice(0, 3);
+  grid.innerHTML = featured.map(createServiceCardHTML).join('');
+}
+
+function renderServicesCatalog() {
+  const grid = document.getElementById('allServicesGrid');
+  const query = (document.getElementById('serviceSearchInput')?.value || '').toLowerCase().trim();
+  const filtered = SERVICES.filter(s => {
+    const matchCat = currentCategory === 'All' || s.cat === currentCategory;
+    const matchQ = !query || s.name.toLowerCase().includes(query) || s.desc.toLowerCase().includes(query) || s.cat.toLowerCase().includes(query);
+    return matchCat && matchQ;
+  });
+  grid.innerHTML = filtered.map(createServiceCardHTML).join('');
+}
+
+function setServiceCategory(cat) {
+  currentCategory = cat;
+  document.querySelectorAll('#categoryPills .cat-pill').forEach(b => {
+    b.classList.toggle('active', b.dataset.cat === cat);
+  });
+  renderServicesCatalog();
+}
+
+function setCurrency(curr) {
+  currentCurrency = curr;
+  document.querySelectorAll('.curr-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.curr === curr);
+  });
+  renderFeaturedServices();
+  renderServicesCatalog();
+}
+
+/* ==================== COUNTRY CARDS & VIRTUAL NUMBERS ==================== */
+const COUNTRIES = [
+  { code: 'UK', flag: '🇬🇧', name: 'United Kingdom', price: 6.99, compat: ['WhatsApp', 'Telegram', 'SMS'] },
+  { code: 'ZW', flag: '🇿🇼', name: 'Zimbabwe', price: 4.99, compat: ['WhatsApp', 'EcoCash SMS', 'Voice'] },
+  { code: 'US', flag: '🇺🇸', name: 'United States', price: 5.99, compat: ['WhatsApp', 'Telegram', 'SMS'] },
+  { code: 'ZA', flag: '🇿🇦', name: 'South Africa', price: 5.49, compat: ['WhatsApp', 'Telegram', 'SMS'] },
+  { code: 'CA', flag: '🇨🇦', name: 'Canada', price: 6.49, compat: ['WhatsApp', 'SMS', 'Voice'] },
+  { code: 'AE', flag: '🇦🇪', name: 'United Arab Emirates', price: 7.99, compat: ['WhatsApp', 'Telegram'] },
+  { code: 'DE', flag: '🇩🇪', name: 'Germany', price: 6.99, compat: ['WhatsApp', 'Telegram', 'SMS'] },
+  { code: 'NG', flag: '🇳🇬', name: 'Nigeria', price: 5.49, compat: ['WhatsApp', 'Telegram'] },
+  { code: 'KE', flag: '🇰🇪', name: 'Kenya', price: 5.49, compat: ['WhatsApp', 'SMS'] },
+  { code: 'AU', flag: '🇦🇺', name: 'Australia', price: 7.49, compat: ['WhatsApp', 'Telegram', 'SMS'] }
+];
+
+function renderCountryCards() {
+  const grid = document.getElementById('countryCardsGrid');
+  if (!grid) return;
+  const q = (document.getElementById('numberCountrySearch')?.value || '').toLowerCase().trim();
+  const list = COUNTRIES.filter(c => !q || c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q));
+  grid.innerHTML = list.map(c => `
+    <div class="flip-card">
+      <div class="flip-card-inner">
+        <div class="flip-front">
+          <div>
+            <div class="card-top-row">
+              <div style="font-size:30px;">${c.flag}</div>
+              <span class="price-pill">from ${formatPrice(c.price)}</span>
+            </div>
+            <h3 class="service-card-title">${c.name} Virtual Number</h3>
+            <p class="service-card-desc">Verified ${c.name} line ready for WhatsApp, Telegram, and SMS verification.</p>
+          </div>
+          <div class="flip-hint"><span>Tap for compatibility</span><span>↻</span></div>
+        </div>
+        <div class="flip-back" onclick="event.stopPropagation()">
+          <div>
+            <div class="back-title">${c.flag} ${c.name} Line</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;">
+              ${c.compat.map(x => `<span class="turnaround-tag">${x}</span>`).join('')}
+            </div>
+            <p style="font-size:12.5px;color:#CBD5E1;">Activated within minutes. Works globally with any smartphone.</p>
+          </div>
+          <button class="btn-add-order" onclick="event.stopPropagation(); addToCart('virtual-numbers')">Request ${c.code} Number</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ==================== PORTFOLIO ==================== */
+const PORTFOLIO_ITEMS = [
+  { title: 'E-Commerce Online Store', tag: 'Web & Payments', desc: 'Multi-category storefront with EcoCash, Paynow & card checkout plus automated receipts.', ui: 'Storefront • Cart • Paid ✓' },
+  { title: 'School Registration Portal', tag: 'Web Portal', desc: 'Student application portal with document uploads and bulk spreadsheet export.', ui: 'Apply Online • PDF Upload • Approved' },
+  { title: 'QR Event Ticketing System', tag: 'Ticketing', desc: 'Digital ticket generation with instant scannable QR passes and gate check-in.', ui: 'Ticket #8841 • QR Ready • Gate A' },
+  { title: 'Clinic Booking Suite', tag: 'Booking System', desc: 'Doctor schedule calendar with automated WhatsApp reminders and patient records.', ui: 'Slot Confirmed • 09:30 AM • Reminder Sent' },
+  { title: 'Online Billing & Invoicing', tag: 'Billing System', desc: 'Automated invoice generator, client statement portal, and daily reconciliation.', ui: 'Invoice #204 • Paid • Balance $0.00' },
+  { title: 'MOREAI Custom Assistant', tag: 'AI & Automation', desc: '24/7 customer service and order qualification bot across WhatsApp and Telegram.', ui: 'MOREAI Online • Avg Reply 0.4s' }
+];
+
+function renderPortfolio(targetId, limit) {
+  const grid = document.getElementById(targetId);
+  if (!grid) return;
+  const items = limit ? PORTFOLIO_ITEMS.slice(0, limit) : PORTFOLIO_ITEMS;
+  grid.innerHTML = items.map((p, idx) => `
+    <div class="portfolio-card">
+      <div class="mockup-preview">
+        <div class="mockup-browser-bar">
+          <span>● ● ●</span>
+          <span>umj-system-0${idx + 1}.live</span>
+        </div>
+        <div class="mockup-ui-body">
+          <div style="color:var(--electric);font-size:10.5px;margin-bottom:4px;font-weight:800;">${p.tag.toUpperCase()}</div>
+          <div>${p.ui}</div>
+          <div style="height:6px;background:#E2E8F0;border-radius:99px;margin-top:8px;overflow:hidden;">
+            <div style="width:${75 + (idx * 4) % 24}%;height:100%;background:linear-gradient(90deg,var(--royal),var(--cyan));"></div>
+          </div>
+        </div>
+        <div style="font-size:11px;color:#93C5FD;display:flex;justify-content:space-between;">
+          <span>Secure Checkout ✓</span><span>Live Demo Build</span>
+        </div>
+      </div>
+      <div class="portfolio-body">
+        <h4>${p.title}</h4>
+        <p>${p.desc}</p>
+        <button class="btn-secondary" style="padding:9px 18px;font-size:13px;" onclick="addToCart('${idx === 0 ? 'ecommerce-store' : idx === 1 ? 'registration-portals' : idx === 2 ? 'ticketing-systems' : idx === 3 ? 'booking-systems' : idx === 4 ? 'billing-systems' : 'moreai-custom'}')">
+          Order Similar Build
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ==================== CART & CHECKOUT LOGIC ==================== */
+function addToCart(serviceId) {
+  const svc = SERVICES.find(s => s.id === serviceId);
+  if (!svc) return;
+  cart.push({ ...svc });
+  updateCartUI();
+  openCart();
+}
+
+function removeFromCart(index) {
+  cart.splice(index, 1);
+  updateCartUI();
+}
+
+function calculateTotals() {
+  const count = cart.length;
+  const subtotal = cart.reduce((sum, item) => sum + item.price, 0);
+  let discountRate = 0;
+  if (count === 2) discountRate = 0.10;
+  if (count >= 3) discountRate = 0.15;
+  const discount = subtotal * discountRate;
+  const total = subtotal - discount;
+  return { count, subtotal, discountRate, discount, total };
+}
+
+function updateCartUI() {
+  const countEl = document.getElementById('cartCountBadge');
+  countEl.textContent = cart.length;
+
+  const drawerBody = document.getElementById('drawerBody');
+  const drawerTotals = document.getElementById('drawerTotals');
+  const t = calculateTotals();
+
+  if (cart.length === 0) {
+    drawerBody.innerHTML = `<div style="text-align:center;padding:40px 10px;color:var(--slate-light);">Your order cart is empty. Browse services and tap "Add to Order".</div>`;
+    drawerTotals.innerHTML = `Subtotal: $0.00`;
+  } else {
+    drawerBody.innerHTML = cart.map((item, i) => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border-blue);">
+        <div>
+          <div style="font-weight:800;color:var(--navy);font-size:14px;">${item.name}</div>
+          <div style="font-size:12px;color:var(--slate-light);">${item.turnaround}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-family:var(--mono-stack);font-weight:900;color:var(--royal);">${formatPrice(item.price)}</span>
+          <button onclick="removeFromCart(${i})" style="border:none;background:#FEE2E2;color:#DC2626;border-radius:8px;padding:4px 8px;cursor:pointer;font-weight:800;">✕</button>
+        </div>
+      </div>
+    `).join('');
+
+    drawerTotals.innerHTML = `
+      <div>Subtotal: ${formatPrice(t.subtotal)}</div>
+      ${t.discount > 0 ? `<div style="color:#16A34A;">Bundle Discount (${Math.round(t.discountRate * 100)}% off): -${formatPrice(t.discount)}</div>` : `<div style="font-size:12px;color:var(--slate-light);">Add 2+ services for 10%–15% bundle discount!</div>`}
+      <div style="font-size:17px;color:var(--navy);margin-top:4px;">Total: ${formatPrice(t.total)}</div>
+    `;
+  }
+
+  updateCheckoutView();
+  updateDashboardOrders();
+}
+
+function openCart() {
+  document.getElementById('drawerBackdrop').classList.add('open');
+  document.getElementById('cartDrawer').classList.add('open');
+}
+function closeCart() {
+  document.getElementById('drawerBackdrop').classList.remove('open');
+  document.getElementById('cartDrawer').classList.remove('open');
+}
+
+/* ==================== CHECKOUT PAYMENT METHODS ==================== */
+const CHECKOUT_METHODS = [
+  { id: 'ecocash', name: 'EcoCash', note: 'Zimbabwe mobile money (*151#) — enter valid Zimbabwe number.' },
+  { id: 'onemoney', name: 'OneMoney', note: 'NetOne mobile money prompt sent to your phone.' },
+  { id: 'telecash', name: 'Telecash', note: 'Instant Telecash wallet payment.' },
+  { id: 'innbucks', name: 'InnBucks', note: 'Pay via InnBucks code or QR.' },
+  { id: 'zipit', name: 'ZimSwitch / ZIPIT', note: 'Direct bank-to-bank instant transfer.' },
+  { id: 'visa', name: 'Visa / Mastercard', note: 'Secure 3D card checkout in USD or GBP.' },
+  { id: 'paynow', name: 'Paynow Gateway', note: 'Unified Zimbabwe multi-gateway checkout.' },
+  { id: 'paypal', name: 'PayPal', note: 'Global PayPal invoice payment.' },
+  { id: 'usdt', name: 'USDT (TRC20 / ERC20)', note: 'Copy wallet: TUMJ2026DIGITALHUB9988776655' },
+  { id: 'btc', name: 'Bitcoin / Ethereum', note: 'Crypto settlement address generated on confirmation.' },
+  { id: 'mukuru', name: 'Mukuru / WorldRemit / Remitly', note: 'Cash pickup or bank deposit via international remittance.' }
+];
+
+let selectedPaymentMethod = 'ecocash';
+
+function renderPaymentMethods() {
+  const grid = document.getElementById('checkoutPaymentGrid');
+  if (!grid) return;
+  grid.innerHTML = CHECKOUT_METHODS.map(m => `
+    <div class="pay-select-card ${m.id === selectedPaymentMethod ? 'selected' : ''}" onclick="selectPayment('${m.id}')">
+      <span style="width:10px;height:10px;border-radius:50%;background:${m.id === selectedPaymentMethod ? 'var(--electric)' : '#CBD5E1'};"></span>
+      <span>${m.name}</span>
+    </div>
+  `).join('');
+  const active = CHECKOUT_METHODS.find(m => m.id === selectedPaymentMethod);
+  const box = document.getElementById('paymentDetailBox');
+  if (box && active) {
+    box.innerHTML = `<strong style="color:var(--navy);">${active.name}:</strong> ${active.note}`;
+  }
+}
+
+function selectPayment(id) {
+  selectedPaymentMethod = id;
+  renderPaymentMethods();
+}
+
+let promoDiscount = 0;
+function applyPromoCode() {
+  const code = (document.getElementById('promoCodeInput').value || '').trim().toUpperCase();
+  if (code === 'UMJ10') {
+    promoDiscount = 0.10;
+    alert('Promo code UMJ10 applied: Extra 10% off!');
+  } else {
+    promoDiscount = 0;
+    alert('Use promo code UMJ10 for an extra 10% discount.');
+  }
+  updateCheckoutView();
+}
+
+function updateCheckoutView() {
+  const list = document.getElementById('checkoutSummaryList');
+  const totalsEl = document.getElementById('checkoutTotals');
+  if (!list || !totalsEl) return;
+  if (cart.length === 0) {
+    list.innerHTML = `<div style="color:var(--slate-light);font-size:14px;">No items in cart yet. <button onclick="switchView('services')" style="background:none;border:none;color:var(--electric);font-weight:800;cursor:pointer;text-decoration:underline;">Choose a service</button></div>`;
+    totalsEl.innerHTML = `Total: $0.00`;
+    return;
+  }
+  list.innerHTML = cart.map((item, idx) => `
+    <div style="display:flex;justify-content:space-between;font-size:14px;">
+      <span><strong>${idx + 1}.</strong> ${item.name}</span>
+      <span style="font-family:var(--mono-stack);font-weight:800;">${formatPrice(item.price)}</span>
+    </div>
+  `).join('');
+
+  const t = calculateTotals();
+  const extraPromo = t.total * promoDiscount;
+  const finalTotal = t.total - extraPromo;
+
+  totalsEl.innerHTML = `
+    <div>Subtotal: ${formatPrice(t.subtotal)}</div>
+    ${t.discount > 0 ? `<div style="color:#16A34A;">Bundle Discount (${Math.round(t.discountRate * 100)}%): -${formatPrice(t.discount)}</div>` : ''}
+    ${promoDiscount > 0 ? `<div style="color:#16A34A;">Promo UMJ10 (10%): -${formatPrice(extraPromo)}</div>` : ''}
+    <div style="font-size:19px;color:var(--navy);margin-top:6px;">Total Due: ${formatPrice(finalTotal)}</div>
+  `;
+}
+
+function generateInvoice() {
+  if (cart.length === 0) {
+    alert('Please add at least one service to your order cart first.');
+    return;
+  }
+  const t = calculateTotals();
+  const extraPromo = t.total * promoDiscount;
+  const finalTotal = t.total - extraPromo;
+  const code = 'UMJ-2026-' + Math.floor(1000 + Math.random() * 9000);
+  const box = document.getElementById('invoiceOutputBox');
+  box.style.display = 'block';
+  document.getElementById('invoiceCodeDisplay').textContent = code;
+  const name = document.getElementById('custName').value || 'Valued Client';
+  const method = CHECKOUT_METHODS.find(m => m.id === selectedPaymentMethod)?.name || 'Paynow';
+  document.getElementById('invoiceSummaryText').innerHTML = `
+    <strong>Client:</strong> ${name} • <strong>Method:</strong> ${method}<br>
+    <strong>Items:</strong> ${cart.map(c => c.name).join(', ')}<br>
+    <strong>Total:</strong> ${formatPrice(finalTotal)} (Bundle savings applied)
+  `;
+  box.dataset.orderCode = code;
+}
+
+function sendOrderToWhatsApp() {
+  const code = document.getElementById('invoiceOutputBox').dataset.orderCode || 'UMJ-2026-NEW';
+  const t = calculateTotals();
+  const items = cart.map(c => c.name).join(', ') || 'Custom Digital Solution';
+  const text = encodeURIComponent(`Hello UNCLE MJ DIGITAL LAB! I want to confirm order ${code} for: ${items}. Total approx ${formatPrice(t.total)}.`);
+  window.open(`https://wa.me/263780833935?text=${text}`, '_blank');
+}
+
+/* ==================== MULTI-VIEW SPA SWITCHING ==================== */
+function switchView(viewName) {
+  document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+  const target = document.getElementById('view-' + viewName);
+  if (target) target.classList.add('active');
+
+  document.querySelectorAll('.nav-link').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.view === viewName);
+  });
+
+  document.getElementById('navLinks').classList.remove('mobile-open');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ==================== MOREAI CHAT SIMULATOR ==================== */
+let simPlatform = 'WhatsApp';
+let moreaiPlatform = 'WhatsApp';
+
+function setSimPlatform(p) {
+  simPlatform = p;
+  document.getElementById('simTabWhatsApp').classList.toggle('active', p === 'WhatsApp');
+  document.getElementById('simTabTelegram').classList.toggle('active', p === 'Telegram');
+}
+
+function sendSimMessage(text) {
+  document.getElementById('heroChatInput').value = text;
+  sendHeroChat();
+}
+
+function sendHeroChat() {
+  const input = document.getElementById('heroChatInput');
+  const msg = input.value.trim();
+  if (!msg) return;
+  const box = document.getElementById('heroChatMessages');
+  box.innerHTML += `<div class="chat-msg user">${msg}</div>`;
+  input.value = '';
+  box.scrollTop = box.scrollHeight;
+
+  setTimeout(() => {
+    let reply = `⚡ MOREAI (${simPlatform}): Thanks for your message! We build custom digital solutions starting from $15 (MOREAI) and $79 (Landing Website). Would you like to order or speak to a specialist?`;
+    const lower = msg.toLowerCase();
+    if (lower.includes('uk') || lower.includes('virtual')) {
+      reply = `☎ MOREAI (${simPlatform}): Virtual UK numbers start from $6.99 (Zimbabwe from $4.99). Instant activation for WhatsApp, Telegram & SMS!`;
+    } else if (lower.includes('e-commerce') || lower.includes('store')) {
+      reply = `🛒 MOREAI (${simPlatform}): Our E-Commerce Online Store starts from $250 and includes EcoCash, Paynow & Card checkout. Ready in 3–5 days!`;
+    } else if (lower.includes('ecocash') || lower.includes('paynow')) {
+      reply = `💳 MOREAI (${simPlatform}): Yes! We integrate EcoCash, OneMoney, Telecash, InnBucks, ZimSwitch/ZIPIT, Visa/Mastercard, PayPal & USDT.`;
+    }
+    box.innerHTML += `<div class="chat-msg bot">${reply}</div>`;
+    box.scrollTop = box.scrollHeight;
+  }, 350);
+}
+
+function setMoreaiPlatform(p) {
+  moreaiPlatform = p;
+  document.getElementById('moreaiTabWA').classList.toggle('active', p === 'WhatsApp');
+  document.getElementById('moreaiTabTG').classList.toggle('active', p === 'Telegram');
+  const box = document.getElementById('moreaiPageChat');
+  box.innerHTML += `<div class="chat-msg bot">Switched to ${p} automation mode. Ready for live test messages!</div>`;
+  box.scrollTop = box.scrollHeight;
+}
+
+function sendMoreaiPageMsg(text) {
+  document.getElementById('moreaiPageInput').value = text;
+  sendMoreaiPageChat();
+}
+
+function sendMoreaiPageChat() {
+  const input = document.getElementById('moreaiPageInput');
+  const msg = input.value.trim();
+  if (!msg) return;
+  const box = document.getElementById('moreaiPageChat');
+  box.innerHTML += `<div class="chat-msg user">${msg}</div>`;
+  input.value = '';
+  box.scrollTop = box.scrollHeight;
+
+  setTimeout(() => {
+    let reply = `🤖 MOREAI (${moreaiPlatform}): We are open 24/7! Our packages start at $15 for Basic and $30 for Custom Brain. You can book a consultation instantly via WhatsApp or Telegram.`;
+    const low = msg.toLowerCase();
+    if (low.includes('price') || low.includes('package')) {
+      reply = `🏷 MOREAI: Landing $79 • Billing $100 • E-Commerce $250 • SaaS $399 • MOREAI Custom Brain $30. Bundle 3+ items for 15% off!`;
+    } else if (low.includes('book') || low.includes('consult')) {
+      reply = `📅 MOREAI: Great! Click "Order Custom Brain" or message us on WhatsApp +263 780 833 935 / Telegram @UNCLEMJbot to lock your slot.`;
+    }
+    box.innerHTML += `<div class="chat-msg bot">${reply}</div>`;
+    box.scrollTop = box.scrollHeight;
+  }, 350);
+}
+
+/* ==================== ACCOUNT GOOGLE-ONLY SIGNUP ==================== */
+function switchAuthTab(mode) {
+  document.getElementById('tabNewUser').classList.toggle('active', mode === 'new');
+  document.getElementById('tabReturnUser').classList.toggle('active', mode === 'return');
+  document.getElementById('authNewFlow').style.display = mode === 'new' ? 'block' : 'none';
+  document.getElementById('authReturnFlow').style.display = mode === 'return' ? 'block' : 'none';
+}
+
+function simulateGoogleAuth() {
+  document.getElementById('googleUsernameStep').style.display = 'block';
+}
+
+function updatePassStrength(val) {
+  const fill = document.getElementById('passStrengthFill');
+  const pct = Math.min(100, val.length * 16);
+  fill.style.width = pct + '%';
+}
+
+function completeRegistration() {
+  const user = document.getElementById('regUsername').value.trim() || 'Client';
+  unlockDashboard(user);
+}
+
+function loginGoogleReturning() {
+  unlockDashboard('Google Client');
+}
+
+function loginWithUsername() {
+  const u = document.getElementById('loginUsername').value.trim() || 'Client';
+  unlockDashboard(u);
+}
+
+function unlockDashboard(username) {
+  document.getElementById('authArea').style.display = 'none';
+  document.getElementById('clientDashboardArea').style.display = 'block';
+  document.getElementById('dashUsername').textContent = username;
+  document.getElementById('navAccountLabel').textContent = username;
+  updateDashboardOrders();
+}
+
+function logoutAccount() {
+  document.getElementById('authArea').style.display = 'block';
+  document.getElementById('clientDashboardArea').style.display = 'none';
+  document.getElementById('navAccountLabel').textContent = 'Account';
+}
+
+function updateDashboardOrders() {
+  const countEl = document.getElementById('dashOrderCount');
+  const listEl = document.getElementById('dashOrdersList');
+  if (!countEl || !listEl) return;
+  countEl.textContent = cart.length;
+  if (cart.length === 0) {
+    listEl.innerHTML = 'No orders yet. Add a service from the catalog to get started.';
+  } else {
+    listEl.innerHTML = cart.map((c, i) => `<div style="padding:6px 0;border-bottom:1px solid var(--border-blue);">• <strong>${c.name}</strong> — ${formatPrice(c.price)}</div>`).join('');
+  }
+}
+
+/* ==================== 3D CANVAS GLOBE ==================== */
+const GLOBE_CITIES = [
+  { name: 'Zimbabwe', lat: -17.8, lon: 31.0, price: '$4.99' },
+  { name: 'United Kingdom', lat: 51.5, lon: -0.1, price: '$6.99' },
+  { name: 'United States', lat: 40.7, lon: -74.0, price: '$5.99' },
+  { name: 'South Africa', lat: -26.2, lon: 28.0, price: '$5.49' },
+  { name: 'Canada', lat: 43.6, lon: -79.3, price: '$6.49' },
+  { name: 'UAE', lat: 25.2, lon: 55.2, price: '$7.99' },
+  { name: 'Germany', lat: 50.1, lon: 8.6, price: '$6.99' },
+  { name: 'Nigeria', lat: 6.5, lon: 3.3, price: '$5.49' },
+  { name: 'Kenya', lat: -1.2, lon: 36.8, price: '$5.49' },
+  { name: 'Australia', lat: -33.8, lon: 151.2, price: '$7.49' }
+];
+
+function initGlobe(canvasId, popupId) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const popup = popupId ? document.getElementById(popupId) : null;
+  let rotY = 0.6;
+  let rotX = -0.25;
+  let dragging = false;
+  let lastX = 0, lastY = 0;
+
+  const W = canvas.width;
+  const H = canvas.height;
+  const R = Math.min(W, H) * 0.40;
+  const cx = W / 2;
+  const cy = H / 2;
+
+  function project(lat, lon) {
+    const phi = (90 - lat) * Math.PI / 180;
+    const theta = (lon * Math.PI / 180) + rotY;
+    let x = R * Math.sin(phi) * Math.cos(theta);
+    let y = R * Math.cos(phi);
+    let z = R * Math.sin(phi) * Math.sin(theta);
+
+    // rotate X
+    const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+    let y2 = y * cosX - z * sinX;
+    let z2 = y * sinX + z * cosX;
+    return { x: cx + x, y: cy + y2, z: z2, visible: z2 > -R * 0.25 };
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    // Glowing core
+    const grad = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 1.1);
+    grad.addColorStop(0, 'rgba(0, 102, 255, 0.22)');
+    grad.addColorStop(0.7, 'rgba(0, 82, 204, 0.08)');
+    grad.addColorStop(1, 'rgba(4, 11, 26, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 1.12, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Outer sphere glow
+    ctx.strokeStyle = 'rgba(0, 212, 255, 0.45)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Latitude wireframe
+    for (let lat = -60; lat <= 60; lat += 30) {
+      ctx.beginPath();
+      let started = false;
+      for (let lon = -180; lon <= 180; lon += 12) {
+        const p = project(lat, lon);
+        if (p.visible) {
+          if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+          else ctx.lineTo(p.x, p.y);
+        }
+      }
+      ctx.strokeStyle = 'rgba(0, 163, 255, 0.28)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    // Longitude wireframe
+    for (let lon = -180; lon < 180; lon += 30) {
+      ctx.beginPath();
+      let started = false;
+      for (let lat = -90; lat <= 90; lat += 10) {
+        const p = project(lat, lon);
+        if (p.visible) {
+          if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+          else ctx.lineTo(p.x, p.y);
+        }
+      }
+      ctx.strokeStyle = 'rgba(0, 102, 255, 0.25)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    // City pins
+    GLOBE_CITIES.forEach(c => {
+      const p = project(c.lat, c.lon);
+      if (p.visible) {
+        const pulse = 3 + Math.sin(Date.now() * 0.005 + c.lon) * 1.5;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, pulse + 3, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0, 212, 255, 0.22)';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#00D4FF';
+        ctx.fill();
+
+        ctx.font = '700 9.5px sans-serif';
+        ctx.fillStyle = '#E0F2FE';
+        ctx.fillText(c.name, p.x + 7, p.y + 3);
+      }
+    });
+
+    rotY += dragging ? 0 : 0.0045;
+    requestAnimationFrame(draw);
+  }
+
+  function handlePointerMove(e) {
+    const rect = canvas.getBoundingClientRect();
+    const mx = (e.clientX - rect.left) * (W / rect.width);
+    const my = (e.clientY - rect.top) * (H / rect.height);
+
+    if (dragging) {
+      const dx = e.clientX - lastX;
+      rotY += dx * 0.008;
+      lastX = e.clientX;
+      return;
+    }
+
+    // Check hover over cities
+    let hovered = null;
+    for (const c of GLOBE_CITIES) {
+      const p = project(c.lat, c.lon);
+      if (p.visible && Math.hypot(mx - p.x, my - p.y) < 16) {
+        hovered = c;
+        break;
+      }
+    }
+    if (popup) {
+      if (hovered) {
+        popup.style.display = 'block';
+        popup.style.left = Math.min(rect.width - 180, mx + 12) + 'px';
+        popup.style.top = Math.max(10, my - 20) + 'px';
+        popup.innerHTML = `<strong>${hovered.name}</strong>Virtual Number: ${hovered.price}<br>WhatsApp • Telegram • SMS`;
+      } else {
+        popup.style.display = 'none';
+      }
+    }
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    dragging = true;
+    lastX = e.clientX;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', handlePointerMove);
+  canvas.addEventListener('pointerup', () => dragging = false);
+  canvas.addEventListener('pointerleave', () => { dragging = false; if (popup) popup.style.display = 'none'; });
+
+  draw();
+}
+
+function initGlobePills() {
+  const wrap = document.getElementById('globeQuickPills');
+  if (!wrap) return;
+  wrap.innerHTML = GLOBE_CITIES.slice(0, 6).map(c =>
+    `<span style="background:rgba(255,255,255,0.08);border:1px solid rgba(0,212,255,0.3);color:#E0F2FE;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;">${c.name} • ${c.price}</span>`
+  ).join('');
+}
+
+/* ==================== FAQ & SUPPORT ==================== */
+const FAQS = [
+  { q: 'How fast can you deliver my website or billing system?', a: 'Landing websites and billing systems are typically delivered in 1–3 days. E-commerce stores and SaaS portals take 3–7 days depending on custom features.' },
+  { q: 'Which payment methods do you accept?', a: 'We accept EcoCash, OneMoney, Telecash, InnBucks, ZimSwitch/ZIPIT, Paynow, Visa/Mastercard, PayPal, USDT (TRC20/ERC20), Bitcoin, Ethereum, Mukuru, WorldRemit, and Remitly.' },
+  { q: 'How does MOREAI work during internet or power outages?', a: 'MOREAI is configured for offline reliability and automated failover, continuing to answer customer inquiries on WhatsApp and Telegram even when your team is offline.' },
+  { q: 'Can I get a UK or Zimbabwe virtual number for WhatsApp?', a: 'Yes! Virtual numbers start from $4.99 and work seamlessly with WhatsApp, Telegram, and SMS verification.' },
+  { q: 'Do you offer bundle discounts?', a: 'Yes — automatically 10% off when you order 2 services and 15% off when you order 3 or more services.' }
+];
+
+function renderFAQs() {
+  const container = document.getElementById('faqContainer');
+  if (!container) return;
+  const q = (document.getElementById('faqSearchInput')?.value || '').toLowerCase().trim();
+  const filtered = FAQS.filter(f => !q || f.q.toLowerCase().includes(q) || f.a.toLowerCase().includes(q));
+  container.innerHTML = filtered.map((f, i) => `
+    <div class="faq-item ${i === 0 ? 'open' : ''}">
+      <button class="faq-q" onclick="this.parentElement.classList.toggle('open')">
+        <span>${f.q}</span><span>▾</span>
+      </button>
+      <div class="faq-a">${f.a}</div>
+    </div>
+  `).join('');
+}
+function filterFAQs() { renderFAQs(); }
+
+const LEGAL_TEXTS = {
+  terms: '<p><strong>Terms of Service:</strong> All digital builds, websites, billing systems, MOREAI assistants, and virtual numbers provided by UNCLE MJ DIGITAL LAB are delivered according to agreed scope. Clients agree to provide accurate business details and timely payment via approved gateways.</p>',
+  privacy: '<p><strong>Privacy Policy:</strong> UNCLE MJ DIGITAL LAB respects your privacy. Customer contact details, order notes, and billing information are used solely to deliver and support your digital solutions and are never sold to third parties.</p>',
+  refund: '<p><strong>Refund Policy:</strong> Because digital builds and custom automations require immediate setup resources, deposits are non-refundable once build work commences. If a deliverable does not match the agreed specification, we provide unlimited revision until satisfaction.</p>'
+};
+
+function showLegalTab(tab, btn) {
+  document.querySelectorAll('#legalContent').forEach(() => {});
+  btn.parentElement.querySelectorAll('.auth-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('legalContent').innerHTML = LEGAL_TEXTS[tab] || '';
+}
+
+function submitInquiry() {
+  const name = document.getElementById('inqName').value.trim();
+  const contact = document.getElementById('inqContact').value.trim();
+  if (!name || !contact) {
+    alert('Please enter your name and contact details.');
+    return;
+  }
+  const fb = document.getElementById('inqFeedback');
+  fb.style.display = 'block';
+  fb.textContent = '✓ Inquiry received! Our team will reply via WhatsApp or Email shortly.';
+  document.getElementById('inqName').value = '';
+  document.getElementById('inqContact').value = '';
+  document.getElementById('inqMessage').value = '';
+}
+
+function openPartnerInquiry() {
+  switchView('support');
+  document.getElementById('inqMessage').value = 'I would like to apply for the UNCLE MJ DIGITAL LAB Reseller & Affiliate Program.';
+}
+
+/* ==================== SCROLL PROGRESS ==================== */
+window.addEventListener('scroll', () => {
+  const docH = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docH > 0 ? (window.scrollY / docH) * 100 : 0;
+  document.getElementById('scrollProgress').style.width = pct + '%';
+});
+
+/* ==================== INIT ALL ON LOAD ==================== */
+window.addEventListener('DOMContentLoaded', () => {
+  initMarquee();
+  renderFeaturedServices();
+  renderServicesCatalog();
+  renderPortfolio('homePortfolioGrid', 3);
+  renderPortfolio('fullPortfolioGrid');
+  renderCountryCards();
+  renderPaymentMethods();
+  renderFAQs();
+  showLegalTab('terms', document.querySelector('#legalContent').parentElement.querySelector('.auth-tab'));
+  initGlobePills();
+  initGlobe('globeCanvas', 'globePopup');
+  initGlobe('globeCanvasPage', null);
+  updateCartUI();
+  document.getElementById('moreaiPageChat').innerHTML = `
+    <div class="chat-msg bot">👋 Welcome to the MOREAI Dedicated Console! I can answer questions about pricing, bookings, and custom builds 24/7.</div>
+  `;
+});
+</script>
+</body>
+</html>
