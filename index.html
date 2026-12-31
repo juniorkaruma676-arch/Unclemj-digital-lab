@@ -3522,7 +3522,7 @@ async function refreshPublicContent() {
       if(data.content.privacy) LEGAL_TEXTS.privacy=data.content.privacy;
       if(data.content.refund) LEGAL_TEXTS.refund=data.content.refund;
       const active=document.querySelector("#legalContent")?.parentElement?.querySelector(".auth-tab.active");
-      if(active) { const match=active.getAttribute("onclick")?.match(/showLegalTab\\('([^']+)'/); showLegalTab(match ? match[1] : "terms",active); }
+      if(active) { const on=active.getAttribute("onclick")||""; const pieces=on.split("'"); showLegalTab(pieces.length>1?pieces[1]:"terms",active); }
     }
   } catch(error) { console.warn("Public content could not be refreshed.",error); }
 }
