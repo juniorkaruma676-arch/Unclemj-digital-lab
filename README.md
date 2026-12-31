@@ -1,40 +1,62 @@
-# UNCLE MJ DIGITAL LAB — Production Upgrade Track
+# UNCLE MJ DIGITAL LAB — Production Upgrade
 
-This branch is a safe upgrade track based on the existing `main` branch. The original `index.html` is a 144 KB single-file SPA; it is preserved intact pending a staged refactor and regression test plan.
+Brand: **UNCLE MJ DIGITAL LAB — Build • Automate • Grow**
 
-## Brand configuration
-- UNCLE MJ DIGITAL LAB — Build • Automate • Grow
-- Email: lilmjk0fficial@gmail.com (zero in 0fficial)
+Official contacts:
+- Email: lilmjk0fficial@gmail.com (digit zero in 0fficial)
 - Zimbabwe: +263 780 833 935
 - UK: +44 7349 704822
 - Telegram: http://t.me/UNCLEMJbot
 - WhatsApp Channel: https://chat.whatsapp.com/Lx4CyAh9Q5zFA5z2S48vjO?s=cl&p=a&iam=2
 
-## Current repository audit (main at 2027-01-01)
-- Only one tracked source file exists: `index.html`.
-- The page contains a broad front-end catalogue, SPA view switching, cart UI, simulated account flow, simulated MOREAI responses, canvas globe, FAQ and legal copy.
-- The account flow is client-side simulation, not Google OAuth or secure username/password authentication.
-- Order/inquiry flows do not persist to a server-side database or create admin records.
-- Checkout UI is not a verified Paynow/payment integration. Do not represent client-side state as payment confirmation.
-- AI chat is canned browser-side text, not a Gemini backend proxy and not synchronized with a live catalogue.
-- No actual admin command center, authenticated authorization boundary, client dashboard API, durable order tracker, CMS API, webhook processing, or server-side secrets integration is present in the repository.
-- No video assets are tracked in the repository. Uploaded reference videos must be copied into a controlled static asset location (or Cloudflare Stream/R2) before the hero can reference them.
-- No package manifest, build/test scripts, automated tests, server functions, database migrations, or deployment config are tracked.
+## Project layout
+- `index.html`: existing customer storefront and application interface (preserved and connected to server APIs).
+- `functions/api/`: Cloudflare Pages Functions endpoints.
+- `functions/_lib/`: shared data, auth, validation and payment helpers.
+- `migrations/`: D1 schema changes.
+- `admin.html`: authenticated business admin interface.
+- `track.html`: public order milestone tracker.
+- `status.html`: live integration configuration status.
+- `credits.html`: brand colophon.
+- `favicon.svg`: original MJ monogram asset.
 
-## Security and production requirements
-1. Build server-side endpoints before enabling account, order, payment, admin, or AI claims.
-2. Verify Google OAuth tokens server-side; never trust a browser-supplied email or role for admin access.
-3. Store Paynow and Gemini credentials as encrypted Cloudflare environment secrets. Never put secret values in HTML, JavaScript, git history, or build-time public variables.
-4. Verify Paynow callbacks/signatures server-side and make webhook handling idempotent. A browser redirect is not proof of payment.
-5. Persist orders and milestone events transactionally; derive balances from server-side order totals and recorded payments.
-6. Treat virtual-number ordering as an availability/fulfilment request until a real supplier API and lawful-use review are connected.
-7. Use server-side catalogue data as the single source of truth for public pages, checkout and AI context.
-8. Add rate limiting, input validation, CSRF/origin protections where applicable, audit logs, backups, and least-privilege admin authorization.
+## Implemented backend
+- D1 schema for users, sessions, catalogue, orders, milestones, payments, inquiries, promotions, content and audit events.
+- Server-side catalogue pricing, order creation, bundle discounts, 50% deposit / 50% completion calculation and 100% upfront classification for fixed items.
+- Guest order creation, order-code tracking, logged-in order history.
+- Google OAuth start/callback, username + PBKDF2 password onboarding, secure HTTP-only session cookie and admin role based on the configured `ADMIN_EMAIL`.
+- Admin catalogue CRUD, order milestone scheduling, client/inquiry views, KPI metrics, promotion CMS and FAQ/legal content editing.
+- Gemini business assistant endpoint which receives the live catalogue and current policies on every request; business-only topic guard and per-IP rate limit.
+- Paynow signed initiation and signed status/callback verification. Payment records are only marked paid after a valid, matching provider response.
+- Secure response headers, branded 404, public tracker and status page.
 
-## Cloudflare deployment
-Target project slug: `uncjemjlabs` (Cloudflare Pages project names must be lowercase alphanumeric/hyphens).
-Target URL: `https://uncjemjlabs.pages.dev`.
-The Pages project did not exist in the connected Cloudflare account at the time of the initial check. Create it and connect this GitHub repository's `main` branch after a production build and smoke tests pass. Do not point production traffic at an untested branch.
+## Configure Cloudflare Pages
+Set the production and preview environment:
+- Bind D1 database as `DB` to database `unclemj-digital-lab-db`.
+- Plain-text variables: `SITE_URL`, `ADMIN_EMAIL`, `PAYNOW_MODE`.
+- Encrypted secrets: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GEMINI_API_KEY`, `PAYNOW_INTEGRATION_ID`, `PAYNOW_INTEGRATION_KEY`, `PAYNOW_MERCHANT_EMAIL`.
+- Optional `HERO_VIDEO_URL` must point to a real HTTPS asset on a controlled media host. Optional `GEMINI_MODEL` defaults to `gemini-3.8-flash`.
 
-## Environment
-See `.env.example`. Real values are intentionally absent.
+The OAuth callback URL to register at Google is:
+`https://uncjemjlabs.pages.dev/api/auth/google/callback`
+
+Configure the Paynow result URL as:
+`https://uncjemjlabs.pages.dev/api/payments/paynow/callback`
+
+`.env.example` contains variable names only. Never commit real secrets.
+
+## Current external configuration requirements
+Google OAuth, Gemini and Paynow credentials were not present in the connected Cloudflare account during the implementation. Their endpoints fail closed and report an explicit unconfigured state until their credentials are installed. Do not represent payments as complete unless a provider signature and amount are verified.
+
+Cloudflare Stream is not enabled on the connected account, so the uploaded MP4 files have not been published to a video host. The hero uses its branded visual fallback until `HERO_VIDEO_URL` is configured. Uploaded MP4 files are local conversation assets and are not in this repository.
+
+## Important production scope notes
+The upgrade provides the core server-backed storefront, order handling, identity, administration and integration routes. It does not fabricate supplier-side virtual-number inventory, card gateway availability, wallets/crypto addresses, remittance settlement, live WhatsApp/Telegram outbound messaging, custom file-upload storage, or service-specific requirement forms where no provider or implementation credentials are available. Those should remain request/quote flows until the corresponding supplier/payment interfaces are configured and tested.
+
+## Deployment target
+- Pages project: `uncjemjlabs`
+- URL: `https://uncjemjlabs.pages.dev`
+- Git repository: `juniorkaruma676-arch/Unclemj-digital-lab`
+- Production branch: `main`
+
+Deploy only after the branch is reviewed and the Pages build and API health checks pass.
