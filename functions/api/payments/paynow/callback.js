@@ -22,7 +22,7 @@ export async function onRequestPost({request,env}) {
   if(!(await validPaynowHash(data,env.PAYNOW_INTEGRATION_KEY))) return fail("Invalid Paynow signature.",401,"INVALID_SIGNATURE");
   const reference=data.get("reference")||"";
   const code=reference.replace(/-(DEP|BAL)$/i,"").toUpperCase();
-  const status=(data.get("status")||"").toLowerCase();
+  const status=(data.get([...data.keys()].find(k=>k.toLowerCase()==="status")||"status")||"").toLowerCase();
   if(status==="paid") {
     const amount=Number(data.get("amount")||data.get("amount_paid")||0);
     if(!await applyPaid(env,code,amount,reference)) return fail("Payment did not match an outstanding order amount.",409,"PAYMENT_MISMATCH");
