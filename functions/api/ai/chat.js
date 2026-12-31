@@ -11,6 +11,16 @@ export async function onRequestPost({request,env}) {
     const input=await bodyJson(request,12000);
     const message=cleanText(input.message,1200);
     if(message.length<2) return fail("Enter a message to continue.",422,"EMPTY_MESSAGE");
+    const ipHash=await (async()=>{const raw=request.headers.get("cf-connecting-ip")||"unknown";const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(raw));return [...new Uint8Array(bytes)].map(v=>v.toString(16).padStart(2,"0")).join("");})();
+    await env.DB.prepare("DELETE FROM ai_rate_limits WHERE created_at<datetime('now','-1 day')").run();
+    const recent=await env.DB.prepare("SELECT COUNT(*) AS count FROM ai_rate_limits WHERE ip_hash=? AND created_at>=datetime('now','-5 minutes')").bind(ipHash).first();
+    if(Number(recent.count)>=12) return fail("Too many assistant messages. Please wait a few minutes or contact support.",429,"AI_RATE_LIMITED");
+    await env.DB.prepare("INSERT INTO ai_rate_limits(ip_hash) VALUES(?)").bind(ipHash).run();
+    const businessTerms=["service","price","cost","quote","website","web","app","mobile","bot","automation","ai","moreai","virtual","number","whatsapp","telegram","sms","payment","paynow","ecocash","billing","booking","ticket","registration","portal","business","digital","order","project","deposit","balance","invoice","support","contact","refund","delivery","seo","brand","security","maintenance","store","shop","pos","catalog","catalogue","admin","dashboard","account","policy","country","platform","brand kit","package","service desk","hours","turnaround","faq","help me order"];
+    const lower=message.toLowerCase();
+    if(!businessTerms.some(term=>lower.includes(term))) {
+      return json({ok:true,reply:"I'm sorry, I can only assist with UNCLE MJ DIGITAL LAB business inquiries, services, pricing, bookings, and support. If you'd like help choosing a website, app, bot, virtual number, or payment system for your business, I'd be glad to help!"});
+    }
     const catalog=await ensureCatalog(env);
     const faq=await env.DB.prepare("SELECT content_key,body FROM site_content WHERE content_key IN ('faq','terms','refund','acceptableUse')").all();
     const liveContext=(catalog.results||[]).map(s=>({
