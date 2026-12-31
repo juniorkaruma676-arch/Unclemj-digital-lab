@@ -1,6 +1,6 @@
 import { randomHex, fail, sessionCookie } from "../../../_lib/core.js";
 export async function onRequestGet({ request, env }) {
-  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return fail("Google sign-in is not configured yet. Add the Google OAuth credentials in Cloudflare Pages settings.",503,"GOOGLE_OAUTH_NOT_CONFIGURED");
+  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) { const next=new URL(request.url).searchParams.get("next")==="/admin.html"?"/admin.html":"/"; return new Response(null,{status:302,headers:{Location:new URL(next+"?auth=unavailable",request.url).toString(),"Cache-Control":"no-store"}}); }
   const state = await randomHex(24);
   const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   url.search = new URLSearchParams({
