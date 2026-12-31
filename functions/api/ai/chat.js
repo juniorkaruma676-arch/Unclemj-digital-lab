@@ -13,8 +13,8 @@ export async function onRequestPost({request,env}) {
     if(message.length<2) return fail("Enter a message to continue.",422,"EMPTY_MESSAGE");
     const ipHash=await (async()=>{const raw=request.headers.get("cf-connecting-ip")||"unknown";const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(raw));return [...new Uint8Array(bytes)].map(v=>v.toString(16).padStart(2,"0")).join("");})();
     await env.DB.prepare("DELETE FROM ai_rate_limits WHERE created_at<datetime('now','-1 day')").run();
-    const recent=await env.DB.prepare("SELECT COUNT(*) AS count FROM ai_rate_limits WHERE ip_hash=? AND created_at>=datetime('now','-5 minutes')").bind(ipHash).first();
-    if(Number(recent.count)>=12) return fail("Too many assistant messages. Please wait a few minutes or contact support.",429,"AI_RATE_LIMITED");
+    const recentLimit=await env.DB.prepare("SELECT COUNT(*) AS count FROM ai_rate_limits WHERE ip_hash=? AND created_at>=datetime('now','-5 minutes')").bind(ipHash).first();
+    if(Number(recentLimit.count)>=12) return fail("Too many assistant messages. Please wait a few minutes or contact support.",429,"AI_RATE_LIMITED");
     await env.DB.prepare("INSERT INTO ai_rate_limits(ip_hash) VALUES(?)").bind(ipHash).run();
     const businessTerms=["service","price","cost","quote","website","web","app","mobile","bot","automation","ai","moreai","virtual","number","whatsapp","telegram","sms","payment","paynow","ecocash","billing","booking","ticket","registration","portal","business","digital","order","project","deposit","balance","invoice","support","contact","refund","delivery","seo","brand","security","maintenance","store","shop","pos","catalog","catalogue","admin","dashboard","account","policy","country","platform","brand kit","package","service desk","hours","turnaround","faq","help me order"];
     const lower=message.toLowerCase();
