@@ -3,8 +3,10 @@ function readBody(request) { return request.text().then(t=>new URLSearchParams(t
 async function applyPaid(env,code,amount,reference) {
   const order=await env.DB.prepare("SELECT * FROM orders WHERE order_code=?").bind(code).first();
   if(!order) return false;
-  const payment=await env.DB.prepare("SELECT id,amount FROM payments WHERE order_code=? AND provider='paynow' AND status='pending' ORDER BY id DESC LIMIT 1").bind(code).first();
+  const payment=await env.DB.prepare("SELECT id,amount,status FROM payments WHERE order_code=? AND provider='paynow' ORDER BY id DESC LIMIT 1").bind(code).first();
   if(!payment || Math.abs(Number(payment.amount)-Number(amount))>0.02) return false;
+  if(payment.status==="paid") return true;
+  if(payment.status!=="pending") return false;
   const purpose=String(reference||"").toUpperCase().endsWith("-BAL") ? "balance" : "deposit";
   await env.DB.prepare("UPDATE payments SET status='paid',updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(payment.id).run();
   if(purpose==="balance" || Number(order.balance_due)<=0) {
