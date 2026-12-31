@@ -3240,6 +3240,100 @@ async function updateDashboardOrders() {
   }
 }
 
+function apiJson(url, options = {}) {
+  return fetch(url, {
+    credentials: "same-origin",
+    ...options,
+    headers: { "content-type": "application/json", ...(options.headers || {}) }
+  }).then(async response => {
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || data.ok === false) throw new Error(data.error || "Request failed.");
+    return data;
+  });
+}
+function showAuthError(message) {
+  let element = document.getElementById("authError");
+  if (!element) {
+    element = document.createElement("p");
+    element.id = "authError";
+    element.setAttribute("role", "alert");
+    element.style.color = "#B91C1C";
+    element.style.marginTop = "12px";
+    document.getElementById("authArea")?.appendChild(element);
+  }
+  if (element) element.textContent = message;
+}
+function switchAuthTab(mode) {
+  const isNew = mode === "new";
+  document.getElementById("tabNewUser")?.classList.toggle("active", isNew);
+  document.getElementById("tabReturnUser")?.classList.toggle("active", !isNew);
+  const newFlow = document.getElementById("authNewFlow");
+  const returnFlow = document.getElementById("authReturnFlow");
+  if (newFlow) newFlow.style.display = isNew ? "block" : "none";
+  if (returnFlow) returnFlow.style.display = isNew ? "none" : "block";
+}
+function simulateGoogleAuth() {
+  window.location.assign("/api/auth/google/start");
+}
+function updatePassStrength(value) {
+  const fill = document.getElementById("passStrengthFill");
+  if (fill) fill.style.width = Math.min(100, String(value || "").length * 8) + "%";
+}
+async function completeRegistration() {
+  const username = document.getElementById("regUsername")?.value.trim() || "";
+  const password = document.getElementById("regPassword")?.value || "";
+  try {
+    const data = await apiJson("/api/auth/complete", {
+      method: "POST",
+      body: JSON.stringify({ username, password })
+    });
+    unlockDashboard(data.username);
+  } catch (error) {
+    showAuthError(error.message || "Unable to complete your account setup.");
+  }
+}
+function loginGoogleReturning() {
+  window.location.assign("/api/auth/google/start");
+}
+async function loginWithUsername() {
+  const username = document.getElementById("loginUsername")?.value.trim() || "";
+  const password = document.getElementById("loginPassword")?.value || "";
+  try {
+    const data = await apiJson("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ username, password })
+    });
+    unlockDashboard(data.user.username);
+  } catch (error) {
+    showAuthError(error.message || "Unable to sign in.");
+  }
+}
+function unlockDashboard(username) {
+  const auth = document.getElementById("authArea");
+  const dashboard = document.getElementById("clientDashboardArea");
+  if (auth) auth.style.display = "none";
+  if (dashboard) dashboard.style.display = "block";
+  const user = document.getElementById("dashUsername");
+  const label = document.getElementById("navAccountLabel");
+  if (user) user.textContent = username || "Client";
+  if (label) label.textContent = username || "Account";
+  updateDashboardOrders();
+}
+async function logoutAccount() {
+  try {
+    await apiJson("/api/auth/logout", { method: "POST", body: "{}" });
+  } catch (error) {
+    showAuthError(error.message || "Unable to sign out.");
+    return;
+  }
+  const auth = document.getElementById("authArea");
+  const dashboard = document.getElementById("clientDashboardArea");
+  if (auth) auth.style.display = "block";
+  if (dashboard) dashboard.style.display = "none";
+  const label = document.getElementById("navAccountLabel");
+  if (label) label.textContent = "Account";
+}
+
 /* ==================== SECURE ACCOUNT SESSION ==================== */
 async function restoreAccountSession() {
   try {
