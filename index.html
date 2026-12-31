@@ -2441,11 +2441,11 @@
           <!-- LEFT: FORM & PAYMENT METHODS -->
           <div class="checkout-panel">
             <h3 style="font-size:18px;font-weight:800;margin-bottom:14px;">1. Customer Details</h3>
-            <input type="text" id="custName" class="form-input" placeholder="Full Name / Business Name" value="Client"/>
-            <input type="text" id="custContact" class="form-input" placeholder="WhatsApp Number or Email (e.g. +263 780 833 935)" value="+263 780 833 935"/>
+            <input type="text" id="custName" class="form-input" placeholder="Full Name / Business Name" value=""/>
+            <input type="text" id="custContact" class="form-input" placeholder="WhatsApp Number or Email (e.g. +263 780 833 935)" value=""/>
             <input type="text" id="custNotes" class="form-input" placeholder="Project notes or requirements (optional)"/>
 
-            <h3 style="font-size:18px;font-weight:800;margin:22px 0 10px;">2. Select Payment Method</h3>
+            <h3 style="font-size:18px;font-weight:800;margin:22px 0 10px;">2. Choose a payment arrangement</h3>
             <div class="payment-methods-grid" id="checkoutPaymentGrid"></div>
 
             <!-- Dynamic payment detail box -->
@@ -2953,38 +2953,27 @@ function closeCart() {
 
 /* ==================== CHECKOUT PAYMENT METHODS ==================== */
 const CHECKOUT_METHODS = [
-  { id: 'ecocash', name: 'EcoCash', note: 'Zimbabwe mobile money (*151#) — enter valid Zimbabwe number.' },
-  { id: 'onemoney', name: 'OneMoney', note: 'NetOne mobile money prompt sent to your phone.' },
-  { id: 'telecash', name: 'Telecash', note: 'Instant Telecash wallet payment.' },
-  { id: 'innbucks', name: 'InnBucks', note: 'Pay via InnBucks code or QR.' },
-  { id: 'zipit', name: 'ZimSwitch / ZIPIT', note: 'Direct bank-to-bank instant transfer.' },
-  { id: 'visa', name: 'Visa / Mastercard', note: 'Secure 3D card checkout in USD or GBP.' },
-  { id: 'paynow', name: 'Paynow Gateway', note: 'Unified Zimbabwe multi-gateway checkout.' },
-  { id: 'paypal', name: 'PayPal', note: 'Global PayPal invoice payment.' },
-  { id: 'usdt', name: 'USDT (TRC20 / ERC20)', note: 'Copy wallet: TUMJ2026DIGITALHUB9988776655' },
-  { id: 'btc', name: 'Bitcoin / Ethereum', note: 'Crypto settlement address generated on confirmation.' },
-  { id: 'mukuru', name: 'Mukuru / WorldRemit / Remitly', note: 'Cash pickup or bank deposit via international remittance.' }
+  { id: "paynow", name: "Paynow", note: "Paynow checkout is available once the merchant Integration ID and Integration Key are configured. Until then, orders are saved as unpaid and our team can provide alternative payment instructions." },
+  { id: "contact", name: "Alternative arrangement", note: "Contact UNCLE MJ DIGITAL LAB to request verified EcoCash, OneMoney, card, bank-transfer or remittance instructions for your order." }
 ];
-
-let selectedPaymentMethod = 'ecocash';
-
+let selectedPaymentMethod = "paynow";
 function renderPaymentMethods() {
-  const grid = document.getElementById('checkoutPaymentGrid');
+  const grid = document.getElementById("checkoutPaymentGrid");
   if (!grid) return;
   grid.innerHTML = CHECKOUT_METHODS.map(m => `
-    <div class="pay-select-card ${m.id === selectedPaymentMethod ? 'selected' : ''}" onclick="selectPayment('${m.id}')">
-      <span style="width:10px;height:10px;border-radius:50%;background:${m.id === selectedPaymentMethod ? 'var(--electric)' : '#CBD5E1'};"></span>
+    <button type="button" class="pay-select-card ${m.id === selectedPaymentMethod ? "selected" : ""}" onclick="selectPayment('${m.id}')" style="cursor:pointer">
+      <span style="width:10px;height:10px;border-radius:50%;background:${m.id === selectedPaymentMethod ? "var(--electric)" : "#CBD5E1"};"></span>
       <span>${m.name}</span>
-    </div>
-  `).join('');
+    </button>
+  `).join("");
   const active = CHECKOUT_METHODS.find(m => m.id === selectedPaymentMethod);
-  const box = document.getElementById('paymentDetailBox');
+  const box = document.getElementById("paymentDetailBox");
   if (box && active) {
-    box.innerHTML = `<strong style="color:var(--navy);">${active.name}:</strong> ${active.note}`;
+    box.textContent = active.name + ": " + active.note;
   }
 }
-
 function selectPayment(id) {
+  if (!CHECKOUT_METHODS.some(m => m.id === id)) return;
   selectedPaymentMethod = id;
   renderPaymentMethods();
 }
