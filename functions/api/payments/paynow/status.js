@@ -1,5 +1,12 @@
 import { json, fail, currentUser, validPaynowHash } from "../../../_lib/core.js";
-function safePollUrl(value) { try { const u=new URL(value); return u.protocol==="https:" && /(^|\.)paynow\.co\.zw$/i.test(u.hostname)?u.toString():""; } catch { return ""; } }
+function safePollUrl(value) {
+  try {
+    const u=new URL(value);
+    const host=/(^|\.)paynow\.co\.zw$/i.test(u.hostname);
+    const allowed=u.protocol==="https:" || (u.protocol==="http:" && u.port==="7106");
+    return host && allowed ? u.toString() : "";
+  } catch { return ""; }
+}
 export async function onRequestGet({request,env}) {
   if(!env.PAYNOW_INTEGRATION_KEY) return fail("Paynow status checking is not configured.",503,"PAYNOW_NOT_CONFIGURED");
   const code=(new URL(request.url).searchParams.get("code")||"").toUpperCase();
@@ -14,9 +21,9 @@ export async function onRequestGet({request,env}) {
   const response=await fetch(pollUrl,{method:"GET"});
   const values=new URLSearchParams(await response.text());
   if(!response.ok || !(await validPaynowHash(values,env.PAYNOW_INTEGRATION_KEY))) return fail("Paynow status response could not be verified.",502,"PAYNOW_STATUS_INVALID");
-  const status=(values.get("status")||"").toLowerCase();
+  const status=(values.get([...values.keys()].find(k=>k.toLowerCase()==="status")||"status")||"").toLowerCase();
   if(status==="paid") {
-    const ref=values.get("reference")||code+"-DEP";
+    const ref=values.get([...values.keys()].find(k=>k.toLowerCase()==="reference")||"reference")||code+"-DEP";
     const amount=Number(values.get("amount")||payment.amount);
     await env.DB.prepare("UPDATE payments SET status='paid',updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(payment.id).run();
     if(ref.toUpperCase().endsWith("-BAL") || Number(order.balance_due)<=0) {
