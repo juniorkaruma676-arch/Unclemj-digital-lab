@@ -3196,6 +3196,50 @@ function sendMoreaiPageChat() {
   return sendBusinessChat("moreaiPageInput","moreaiPageChat","moreai");
 }
 
+async function startExistingOrderPayment(orderCode, purpose) {
+  try {
+    const data=await apiJson("/api/payments/paynow",{method:"POST",body:JSON.stringify({orderCode,purpose:purpose || "deposit"})});
+    window.location.assign(data.paymentUrl);
+  } catch(error) {
+    alert(error.message || "Payment is not available. Your order remains unpaid.");
+  }
+}
+async function updateDashboardOrders() {
+  const countEl=document.getElementById("dashOrderCount");
+  const listEl=document.getElementById("dashOrdersList");
+  if(!countEl || !listEl) return;
+  try {
+    const data=await apiJson("/api/orders");
+    const orders=data.orders || [];
+    countEl.textContent=orders.length;
+    if(!orders.length) {
+      listEl.textContent="No saved orders yet. Add a service from the catalogue to get started.";
+      return;
+    }
+    listEl.innerHTML=orders.map(order=>{
+      const code=escapeHTML(order.order_code);
+      const items=escapeHTML((order.items||[]).map(item=>item.name+" × "+Number(item.quantity||1)).join(", "));
+      const status=escapeHTML(order.milestone_status);
+      const amount=Number(order.total_amount||0).toFixed(2);
+      const due=Number(order.due_now||0);
+      const balance=Number(order.balance_due||0);
+      const purpose=due>0 ? "deposit" : "balance";
+      const outstanding=due>0 ? due : balance;
+      const action=outstanding>0
+        ? `<button class="btn-secondary" style="padding:7px 10px;font-size:12px" onclick="startExistingOrderPayment('${code}','${purpose}')">Pay ${purpose==="deposit"?"deposit":"balance"} · ${outstanding.toFixed(2)}</button>`
+        : "";
+      return `<div style="padding:10px 0;border-bottom:1px solid var(--border-blue)">
+        <strong>${code}</strong> — ${status}<br>
+        <small>${items} · $ ${amount}</small><br>
+        <a href="/track?code=${encodeURIComponent(order.order_code)}">Track order</a> ${action}
+      </div>`;
+    }).join("");
+  } catch(error) {
+    countEl.textContent="—";
+    listEl.textContent="Sign in to load your saved orders. Orders placed as a guest can still be checked on the public tracker using their order reference.";
+  }
+}
+
 /* ==================== SECURE ACCOUNT SESSION ==================== */
 async function restoreAccountSession() {
   try {
