@@ -3394,11 +3394,12 @@ function initGlobePills() {
 
 /* ==================== FAQ & SUPPORT ==================== */
 const FAQS = [
-  { q: 'How fast can you deliver my website or billing system?', a: 'Landing websites and billing systems are typically delivered in 1–3 days. E-commerce stores and SaaS portals take 3–7 days depending on custom features.' },
-  { q: 'Which payment methods do you accept?', a: 'We accept EcoCash, OneMoney, Telecash, InnBucks, ZimSwitch/ZIPIT, Paynow, Visa/Mastercard, PayPal, USDT (TRC20/ERC20), Bitcoin, Ethereum, Mukuru, WorldRemit, and Remitly.' },
-  { q: 'How does MOREAI work during internet or power outages?', a: 'MOREAI is configured for offline reliability and automated failover, continuing to answer customer inquiries on WhatsApp and Telegram even when your team is offline.' },
-  { q: 'Can I get a UK or Zimbabwe virtual number for WhatsApp?', a: 'Yes! Virtual numbers start from $4.99 and work seamlessly with WhatsApp, Telegram, and SMS verification.' },
-  { q: 'Do you offer bundle discounts?', a: 'Yes — automatically 10% off when you order 2 services and 15% off when you order 3 or more services.' }
+  { q: "How does the 50% deposit work?", a: "Project services start after a 50% deposit. The remaining balance is payable when the project is ready for final review. Fixed-price instant services are payable in full upfront. Your written quote and invoice show the exact amounts." },
+  { q: "Which payment methods are currently available?", a: "Paynow online checkout is being configured and will remain unavailable until merchant credentials are installed and tested. Contact our team for verified payment instructions for other methods. Never send card numbers, passwords or wallet seed phrases by chat." },
+  { q: "How fast can you deliver my website or billing system?", a: "Delivery estimates depend on scope, content, integrations and your confirmed start date. We provide the target delivery window in the project quote before work begins." },
+  { q: "How does MOREAI work when my team is offline?", a: "MOREAI can be configured to respond to customer enquiries while your team is unavailable. Message delivery and automation depend on the selected channel provider, hosting and connectivity; offline availability is not guaranteed." },
+  { q: "Can I request a UK or Zimbabwe virtual number?", a: "Virtual-number requests are subject to country and platform availability, supplier checks and lawful-use requirements. The final price and supported use are confirmed before you pay." },
+  { q: "Do you offer bundle discounts?", a: "Eligible orders receive 10% off when they contain two service items and 15% off when they contain three or more service items. The final discount is shown on the server-generated order confirmation." }
 ];
 
 function renderFAQs() {
@@ -3418,9 +3419,9 @@ function renderFAQs() {
 function filterFAQs() { renderFAQs(); }
 
 const LEGAL_TEXTS = {
-  terms: '<p><strong>Terms of Service:</strong> All digital builds, websites, billing systems, MOREAI assistants, and virtual numbers provided by UNCLE MJ DIGITAL LAB are delivered according to agreed scope. Clients agree to provide accurate business details and timely payment via approved gateways.</p>',
+  terms: '<p><strong>Terms of Service:</strong> Services are supplied according to a written scope, quote, agreed milestones and confirmed availability. Delivery estimates are not guaranteed dates until confirmed in writing. Clients must provide accurate information and lawful-use instructions. Additional work outside the agreed scope may require a revised quote.</p>',
   privacy: '<p><strong>Privacy Policy:</strong> UNCLE MJ DIGITAL LAB respects your privacy. Customer contact details, order notes, and billing information are used solely to deliver and support your digital solutions and are never sold to third parties.</p>',
-  refund: '<p><strong>Refund Policy:</strong> Because digital builds and custom automations require immediate setup resources, deposits are non-refundable once build work commences. If a deliverable does not match the agreed specification, we provide unlimited revision until satisfaction.</p>'
+  refund: '<p><strong>Deposit &amp; Refund Policy:</strong> Project services generally require a 50% deposit before work begins and a 50% balance on final review. Fixed-price instant services are paid in full upfront. Refund eligibility depends on the work already completed, third-party costs and the agreed scope. Any revision rounds or exclusions are set out in the written quote.</p>'
 };
 
 function showLegalTab(tab, btn) {
