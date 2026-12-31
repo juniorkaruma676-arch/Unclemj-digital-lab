@@ -24,7 +24,8 @@ export async function onRequestGet({request,env}) {
   const status=(values.get([...values.keys()].find(k=>k.toLowerCase()==="status")||"status")||"").toLowerCase();
   if(status==="paid") {
     const ref=values.get([...values.keys()].find(k=>k.toLowerCase()==="reference")||"reference")||code+"-DEP";
-    const amount=Number(values.get("amount")||payment.amount);
+    const amount=Number(values.get([...values.keys()].find(k=>k.toLowerCase()==="amount")||"amount")||0);
+    if(!Number.isFinite(amount) || Math.abs(amount-Number(payment.amount))>0.02) return fail("Paynow confirmed an amount that does not match this pending order payment.",409,"PAYMENT_AMOUNT_MISMATCH");
     await env.DB.prepare("UPDATE payments SET status='paid',updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(payment.id).run();
     if(ref.toUpperCase().endsWith("-BAL") || Number(order.balance_due)<=0) {
       await env.DB.prepare("UPDATE orders SET due_now=0,balance_due=0,payment_status='paid',milestone_status='Balance Paid (100%)',updated_at=CURRENT_TIMESTAMP WHERE order_code=?").bind(code).run();
