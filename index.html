@@ -3420,9 +3420,9 @@ function renderFAQs() {
   container.innerHTML = filtered.map((f, i) => `
     <div class="faq-item ${i === 0 ? 'open' : ''}">
       <button class="faq-q" onclick="this.parentElement.classList.toggle('open')">
-        <span>${f.q}</span><span>▾</span>
+        <span>${escapeHTML(f.q)}</span><span>▾</span>
       </button>
-      <div class="faq-a">${f.a}</div>
+      <div class="faq-a">${escapeHTML(f.a)}</div>
     </div>
   `).join('');
 }
@@ -3507,6 +3507,25 @@ function initialisePrivacyNotice() {
   document.getElementById("cookieEssential").addEventListener("click",()=>save("essential"));
   document.getElementById("cookieAccept").addEventListener("click",()=>save("essential"));
 }
+async function refreshPublicContent() {
+  try {
+    const data=await apiJson("/api/content");
+    if(data.content && typeof data.content.faq === "string") {
+      const parsed=JSON.parse(data.content.faq);
+      if(Array.isArray(parsed)) {
+        FAQS.splice(0,FAQS.length,...parsed.filter(item=>item && typeof item.q === "string" && typeof item.a === "string").slice(0,100).map(item=>({q:item.q.slice(0,240),a:item.a.slice(0,2000)})));
+        renderFAQs();
+      }
+    }
+    if(data.content) {
+      if(data.content.terms) LEGAL_TEXTS.terms=data.content.terms;
+      if(data.content.privacy) LEGAL_TEXTS.privacy=data.content.privacy;
+      if(data.content.refund) LEGAL_TEXTS.refund=data.content.refund;
+      const active=document.querySelector("#legalContent")?.parentElement?.querySelector(".auth-tab.active");
+      if(active) { const match=active.getAttribute("onclick")?.match(/showLegalTab\\('([^']+)'/); showLegalTab(match ? match[1] : "terms",active); }
+    }
+  } catch(error) { console.warn("Public content could not be refreshed.",error); }
+}
 async function refreshPublicCatalog() {
   try {
     const data=await apiJson("/api/catalog");
@@ -3553,6 +3572,7 @@ window.addEventListener('DOMContentLoaded', () => {
   restoreAccountSession();
   initialisePrivacyNotice();
   refreshPublicCatalog();
+  refreshPublicContent();
   restorePublicRoute();
   initialiseHeroVideo();
   document.getElementById('moreaiPageChat').textContent = '';
