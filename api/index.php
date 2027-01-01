@@ -38,13 +38,13 @@ function db(): PDO {
     ]);
     return $pdo;
 }
-function out(array $data, int $status=200): never {
+function out(array $data, int $status=200) {
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode($data, JSON_UNESCAPED_SLASHES|JSON_INVALID_UTF8_SUBSTITUTE);
     exit;
 }
-function fail(string $message, int $status=400, string $code='REQUEST_FAILED'): never {
+function fail(string $message, int $status=400, string $code='REQUEST_FAILED') {
     out(['ok'=>false,'error'=>$message,'code'=>$code],$status);
 }
 function body(): array {
@@ -170,7 +170,7 @@ function get_content(): array {
     return $content;
 }
 function google_callback_url(): string { return rtrim(cfg('site_url','https://unclemjlabs.com'),'/').'/api/auth/google/callback'; }
-function start_google(): never {
+function start_google() {
     $client=cfg('google_client_id'); $secret=cfg('google_client_secret');
     if(!$client || !$secret) fail('Google sign-in is not configured. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in config.php.',503,'GOOGLE_NOT_CONFIGURED');
     $state=random_hex(24);
@@ -181,7 +181,7 @@ function start_google(): never {
     $q=http_build_query(['client_id'=>$client,'redirect_uri'=>google_callback_url(),'response_type'=>'code','scope'=>'openid email profile','state'=>$state,'prompt'=>'select_account']);
     header('Location: https://accounts.google.com/o/oauth2/v2/auth?'.$q,true,302); exit;
 }
-function finish_google(): never {
+function finish_google() {
     $code=(string)($_GET['code'] ?? ''); $state=(string)($_GET['state'] ?? '');
     $expected=(string)($_COOKIE['umj_oauth_state'] ?? '');
     if(!$code || !$state || !$expected || !hash_equals($expected,$state)) fail('Google sign-in could not be verified. Try again.',400,'OAUTH_STATE_INVALID');
@@ -265,7 +265,7 @@ try {
 
     if($route==='inquiries' && $method==='POST') {
         assert_origin(); $in=body(); $name=clean($in['name']??'',100); $contact=clean($in['contact']??'',120); $message=clean($in['message']??'',3000);
-        if(mb_strlen($name)<2 || mb_strlen($contact)<5 || mb_strlen($message)<4) fail('Please complete your name, contact details and inquiry.',422,'VALIDATION_ERROR');
+        if(ulen($name)<2 || ulen($contact)<5 || ulen($message)<4) fail('Please complete your name, contact details and inquiry.',422,'VALIDATION_ERROR');
         db()->prepare("INSERT INTO inquiries(customer_name,customer_contact,message) VALUES(?,?,?)")->execute([$name,$contact,$message]);
         out(['ok'=>true,'message'=>'Your inquiry has been received. Our team will contact you.'],201);
     }
@@ -276,7 +276,7 @@ try {
     }
     if($route==='orders' && $method==='POST') {
         assert_origin(); $in=body(); $name=clean($in['customerName']??'',100); $contact=clean($in['customerContact']??'',120); $email=strtolower(clean($in['customerEmail']??'',190)); $notes=clean($in['notes']??'',3000);
-        if(mb_strlen($name)<2 || mb_strlen($contact)<5) fail('Enter your name and a valid contact number or email.',422,'VALIDATION_ERROR');
+        if(ulen($name)<2 || ulen($contact)<5) fail('Enter your name and a valid contact number or email.',422,'VALIDATION_ERROR');
         if($email && !filter_var($email,FILTER_VALIDATE_EMAIL)) fail('Enter a valid email address.',422,'VALIDATION_ERROR');
         if(!is_array($in['items']??null) || count($in['items'])<1 || count($in['items'])>20) fail('Your order must contain between 1 and 20 service items.',422,'VALIDATION_ERROR');
         $catalog=db()->query("SELECT id,name,category,price,turnaround,upfront,active FROM services WHERE active=1")->fetchAll(); $map=[]; foreach($catalog as $s) $map[$s['id']]=$s;
@@ -343,7 +343,7 @@ try {
     }
     if($route==='admin/catalog' && $method==='PUT') {
         assert_origin(); $admin=admin_required(); $in=body(); $id=clean($in['id']??'',80); $name=clean($in['name']??'',120); $cat=clean($in['category']??'',80); $price=(float)($in['price']??-1); $turn=clean($in['turnaround']??'',80); $up=!empty($in['upfront'])?1:0; $active=isset($in['active'])&&!$in['active']?0:1;
-        if(!preg_match('/^[a-z0-9-]{2,80}$/',$id)||mb_strlen($name)<2||mb_strlen($cat)<2||$price<0||$price>100000) fail('Provide a valid service ID, name, category and price.',422,'VALIDATION_ERROR');
+        if(!preg_match('/^[a-z0-9-]{2,80}$/',$id)||ulen($name)<2||ulen($cat)<2||$price<0||$price>100000) fail('Provide a valid service ID, name, category and price.',422,'VALIDATION_ERROR');
         $payload=['id'=>$id,'name'=>$name,'category'=>$cat,'price'=>$price,'turnaround'=>$turn,'upfront'=>$up,'active'=>$active];
         $q=db()->prepare("INSERT INTO services(id,name,category,price,turnaround,upfront,active,payload_json) VALUES(?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE name=VALUES(name),category=VALUES(category),price=VALUES(price),turnaround=VALUES(turnaround),upfront=VALUES(upfront),active=VALUES(active),payload_json=VALUES(payload_json)");
         $q->execute([$id,$name,$cat,$price,$turn,$up,$active,json_encode($payload)]); audit($admin['email'],'catalog_updated','service',$id,$payload); out(['ok'=>true,'service'=>$payload]);
@@ -361,7 +361,7 @@ try {
     if($route==='admin/ads' && $method==='POST') {
         assert_origin(); admin_required(); $in=body(); $types=['video','app-launch','discount','platform-update','business-tip']; $placements=['top-ticker','hero-spotlight','in-feed','services-sidebar','floating-promo','ads-hub'];
         $title=clean($in['title']??'',120); $type=clean($in['type']??'',30); $place=clean($in['placement']??'',40);
-        if(mb_strlen($title)<3||!in_array($type,$types,true)||!in_array($place,$placements,true)) fail('Provide a valid title, type and placement.',422,'VALIDATION_ERROR');
+        if(ulen($title)<3||!in_array($type,$types,true)||!in_array($place,$placements,true)) fail('Provide a valid title, type and placement.',422,'VALIDATION_ERROR');
         $q=db()->prepare("INSERT INTO ads(title,type,content,placement,starts_at,ends_at,status,pinned) VALUES(?,?,?,?,?,?,?,?)");
         $q->execute([$title,$type,clean($in['content']??'',4000),$place,$in['startsAt']??null,$in['endsAt']??null,($in['status']??'')==='active'?'active':'paused',!empty($in['pinned'])?1:0]);
         out(['ok'=>true,'id'=>(int)db()->lastInsertId()],201);
@@ -379,7 +379,7 @@ try {
 
     if($route==='admin/content' && $method==='PUT') {
         assert_origin(); admin_required(); $in=body(); $key=clean($in['key']??'',40); $allowed=['faq','terms','privacy','refund','acceptableUse','credits']; $text=(string)($in['body']??'');
-        if(!in_array($key,$allowed,true)||mb_strlen($text)<2||mb_strlen($text)>10000) fail('Invalid content key or empty content.',422,'VALIDATION_ERROR');
+        if(!in_array($key,$allowed,true)||ulen($text)<2||ulen($text)>10000) fail('Invalid content key or empty content.',422,'VALIDATION_ERROR');
         db()->prepare("INSERT INTO site_content(content_key,body) VALUES(?,?) ON DUPLICATE KEY UPDATE body=VALUES(body)")->execute([$key,$text]); out(['ok'=>true,'key'=>$key]);
     }
 
@@ -395,7 +395,7 @@ try {
 
     if($route==='ai/chat' && $method==='POST') {
         assert_origin(); $apiKey=cfg('gemini_api_key'); if(!$apiKey) fail('The business assistant is not configured yet. Contact our team.',503,'AI_NOT_CONFIGURED');
-        $in=body(); $message=clean($in['message']??'',1200); if(mb_strlen($message)<2) fail('Enter a message to continue.',422,'EMPTY_MESSAGE');
+        $in=body(); $message=clean($in['message']??'',1200); if(ulen($message)<2) fail('Enter a message to continue.',422,'EMPTY_MESSAGE');
         $terms=['service','price','cost','quote','website','web','app','mobile','bot','automation','ai','moreai','virtual','number','whatsapp','telegram','sms','payment','paynow','ecocash','billing','booking','ticket','registration','portal','business','digital','order','project','deposit','balance','invoice','support','contact','refund','delivery','seo','brand','security','maintenance','store','shop','pos','catalog','catalogue','admin','dashboard','account','policy','country','platform','brand kit','package','faq'];
         $lower=strtolower($message); $allowed=false; foreach($terms as $t) if(str_contains($lower,$t)){$allowed=true;break;}
         $decline="I'm sorry, I can only assist with UNCLE MJ DIGITAL LAB business inquiries, services, pricing, bookings, and support. If you'd like help choosing a website, app, bot, virtual number, or payment system for your business, I'd be glad to help!";
