@@ -2,19 +2,8 @@ name: PHP syntax check
 on:
   push:
     branches: [main]
-    paths:
-      - 'api/**'
-      - '*.php'
-      - '.htaccess'
-      - 'database.sql'
-      - '.github/workflows/**'
   pull_request:
     branches: [main]
-    paths:
-      - 'api/**'
-      - '*.php'
-      - '.htaccess'
-      - 'database.sql'
 jobs:
   php-lint:
     runs-on: ubuntu-latest
