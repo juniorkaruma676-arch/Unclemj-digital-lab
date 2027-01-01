@@ -1,0 +1,34 @@
+Options -Indexes
+DirectoryIndex index.html index.php
+
+# Keep PHP source and configuration files private.
+<FilesMatch "^(config\.php|config\.sample\.php|database\.sql)$">
+  Require all denied
+</FilesMatch>
+
+# Static MIME types and compression where supported.
+AddType image/svg+xml .svg
+AddType video/mp4 .mp4
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json image/svg+xml
+</IfModule>
+
+# Preserve existing files and directories; route all API paths through one PHP 8 controller.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^api(?:/.*)?$ api/index.php [QSA,L]
+  RewriteRule ^admin/?$ admin.html [END]
+  RewriteRule ^orders/?$ track.html [END]
+  RewriteRule ^track/?$ track.html [END]
+  RewriteRule ^system/?$ status.html [END]
+  RewriteRule ^status/?$ status.html [END]
+  RewriteRule ^dashboard/?$ index.html [END]
+  RewriteRule ^credits/?$ credits.html [END]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
