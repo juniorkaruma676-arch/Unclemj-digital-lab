@@ -1,5 +1,6 @@
 Options -Indexes
 DirectoryIndex index.html index.php
+ErrorDocument 404 /_404.html
 
 # Keep PHP source and configuration files private.
 <FilesMatch "^(config\.php|config\.sample\.php|database\.sql)$">
