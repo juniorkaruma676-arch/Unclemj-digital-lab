@@ -17,7 +17,7 @@ AddType video/mp4 .mp4
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteRule ^api/?$ api/index.php [QSA,L]
-  RewriteRule ^api/(?!index\\.php$).* api/index.php [QSA,L]
+  RewriteRule ^api/(?!index\.php$).* api/index.php [QSA,L]
   RewriteRule ^admin/?$ admin.html [L]
   RewriteRule ^orders/?$ track.html [L]
   RewriteRule ^track/?$ track.html [L]
