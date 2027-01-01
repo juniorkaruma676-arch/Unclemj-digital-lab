@@ -16,14 +16,15 @@ AddType video/mp4 .mp4
 # Preserve existing files and directories; route all API paths through one PHP 8 controller.
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteRule ^api(?:/.*)?$ api/index.php [QSA,L]
-  RewriteRule ^admin/?$ admin.html [END]
-  RewriteRule ^orders/?$ track.html [END]
-  RewriteRule ^track/?$ track.html [END]
-  RewriteRule ^system/?$ status.html [END]
-  RewriteRule ^status/?$ status.html [END]
-  RewriteRule ^dashboard/?$ index.html [END]
-  RewriteRule ^credits/?$ credits.html [END]
+  RewriteRule ^api/?$ api/index.php [QSA,L]
+  RewriteRule ^api/(?!index\\.php$).* api/index.php [QSA,L]
+  RewriteRule ^admin/?$ admin.html [L]
+  RewriteRule ^orders/?$ track.html [L]
+  RewriteRule ^track/?$ track.html [L]
+  RewriteRule ^system/?$ status.html [L]
+  RewriteRule ^status/?$ status.html [L]
+  RewriteRule ^dashboard/?$ index.html [L]
+  RewriteRule ^credits/?$ credits.html [L]
 </IfModule>
 
 <IfModule mod_headers.c>
