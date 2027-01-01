@@ -438,6 +438,15 @@
   .hero-ambient video {
     width:100%; height:100%; object-fit:cover; opacity:.18; filter:saturate(.8) contrast(1.08);
   }
+  @media (max-width: 700px) {
+    .hero-ambient video { object-position: center; opacity: .13; }
+    .hero-ambient::after {
+      background: linear-gradient(180deg,rgba(255,255,255,.94),rgba(240,246,255,.86));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-ambient video { opacity: .08; }
+  }
   .hero-ambient::after {
     content:""; position:absolute; inset:0;
     background:linear-gradient(90deg,rgba(255,255,255,.97) 0%,rgba(255,255,255,.84) 48%,rgba(240,246,255,.62) 100%),
@@ -1749,7 +1758,7 @@
   <section id="view-home" class="view-section active">
     <!-- HERO -->
     <div class="hero">
-      <div class="hero-ambient" aria-hidden="true"><video id="heroAmbientVideo" autoplay muted loop playsinline preload="metadata" poster=""></video></div>
+      <div class="hero-ambient" aria-hidden="true"><video id="heroAmbientVideo" autoplay muted loop playsinline preload="metadata" poster="https://res.cloudinary.com/hfakhd4u/video/upload/so_0/c_limit,w_960/f_jpg/q_auto/v1798792054/unclemj/hero-background-complete-20270101.jpg" data-src="https://res.cloudinary.com/hfakhd4u/video/upload/c_limit,w_640/f_auto:video/q_auto/v1798792054/unclemj/hero-background-complete-20270101.mp4" aria-hidden="true"></video></div>
       <div class="container">
         <div class="hero-grid">
           <div>
@@ -3600,29 +3609,62 @@ async function initialiseHeroVideo() {
   const video=document.getElementById("heroAmbientVideo");
   const toggle=document.getElementById("ambientToggle");
   if(!video) return;
+
+  const source=video.dataset.src;
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const saveData=!!(navigator.connection && navigator.connection.saveData);
+  video.muted=true;
+  video.defaultMuted=true;
+  video.loop=true;
+  video.playsInline=true;
+  video.preload="metadata";
+
+  const syncButton=()=>{
+    if(!toggle) return;
+    const paused=video.paused;
+    toggle.textContent=paused ? "▶ Play ambient video" : "Ⅱ Pause ambient video";
+    toggle.setAttribute("aria-label",paused ? "Play ambient background video" : "Pause ambient background video");
+    toggle.setAttribute("aria-pressed",paused ? "true" : "false");
+  };
+  const loadSource=()=>{
+    if(source && !video.hasAttribute("src")) {
+      video.setAttribute("src",source);
+      video.load();
+    }
+  };
+  video.addEventListener("play",syncButton);
+  video.addEventListener("pause",syncButton);
+  video.addEventListener("error",()=>{
+    if(toggle) toggle.textContent="Ambient video unavailable — visual fallback active";
+  });
+
+  if(toggle) {
+    toggle.addEventListener("click",async()=>{
+      if(video.paused) {
+        loadSource();
+        try { await video.play(); } catch { if(toggle) toggle.textContent="Tap to retry ambient video"; }
+      } else {
+        video.pause();
+      }
+      syncButton();
+    });
+  }
+
   if(reduced || saveData) {
     video.removeAttribute("autoplay");
-    if(toggle){toggle.textContent="Ambient video disabled for reduced motion/data saving";toggle.disabled=true;}
+    video.pause();
+    if(toggle) {
+      toggle.textContent=reduced ? "▶ Play ambient video" : "▶ Play ambient video (data saver)";
+      toggle.disabled=false;
+      toggle.setAttribute("aria-label","Play ambient background video");
+      toggle.setAttribute("aria-pressed","true");
+    }
     return;
   }
-  try {
-    const cfg=await apiJson("/api/public-config");
-    if(cfg.heroVideoUrl) {
-      video.src=cfg.heroVideoUrl;
-      video.load();
-      await video.play().catch(()=>{});
-    } else {
-      if(toggle) toggle.textContent="Ambient video unavailable — visual fallback active";
-    }
-  } catch {
-    if(toggle) toggle.textContent="Ambient video unavailable — visual fallback active";
-  }
-  if(toggle) toggle.addEventListener("click",()=>{
-    if(video.paused){video.play().catch(()=>{});toggle.textContent="Ⅱ Pause ambient video";toggle.setAttribute("aria-pressed","false");}
-    else{video.pause();toggle.textContent="▶ Play ambient video";toggle.setAttribute("aria-pressed","true");}
-  });
+
+  loadSource();
+  try { await video.play(); } catch {}
+  syncButton();
 }
 
 function initialisePrivacyNotice() {
