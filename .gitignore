@@ -1,0 +1,5 @@
+# Freehostia deployment secrets
+/config.php
+/.env
+/.env.*
+!/ .env.example
