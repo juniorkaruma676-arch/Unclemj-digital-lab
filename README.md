@@ -1,3 +1,7 @@
+## Cloudflare custom domain
+
+The production Pages project is `uncjemjlabs` and the custom domain configured for it is `unclemjlabs.com` (with `www.unclemjlabs.com`). The Cloudflare Free zone is waiting for the registrar nameserver delegation before domain validation and certificate issuance complete. The Pages project `SITE_URL` production and preview settings point to `https://unclemjlabs.com`.
+
 # UNCLE MJ DIGITAL LAB — Production Upgrade
 
 Brand: **UNCLE MJ DIGITAL LAB — Build • Automate • Grow**
