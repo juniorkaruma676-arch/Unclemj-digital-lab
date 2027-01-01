@@ -1,5 +1,15 @@
+# Clean public routes — Cloudflare Pages rewrites
 /admin /admin.html 200
-/dashboard /index.html 200
+/admin/ /admin.html 200
+/orders /track.html 200
+/orders/ /track.html 200
 /track /track.html 200
+/track/ /track.html 200
+/system /status.html 200
+/system/ /status.html 200
 /status /status.html 200
+/status/ /status.html 200
+/dashboard /index.html 200
+/dashboard/ /index.html 200
 /credits /credits.html 200
+/credits/ /credits.html 200
