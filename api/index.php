@@ -55,10 +55,13 @@ function body(): array {
     if(!is_array($data)) fail('Request body must be valid JSON.',400,'INVALID_JSON');
     return $data;
 }
+function ulen(string $value): int {
+    return function_exists('mb_strlen') ? mb_strlen($value,'UTF-8') : strlen($value);
+}
 function clean($value, int $max=500): string {
     $s=(string)($value ?? '');
     $s=preg_replace('/[\x00-\x1F\x7F]/u',' ',$s) ?? '';
-    return mb_substr(trim($s),0,$max,'UTF-8');
+    return function_exists('mb_substr') ? mb_substr(trim($s),0,$max,'UTF-8') : substr(trim($s),0,$max);
 }
 function money($value): float { return round((float)$value+1e-10,2); }
 function assert_origin(): void {
