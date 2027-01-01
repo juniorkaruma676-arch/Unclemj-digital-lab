@@ -9,6 +9,21 @@ Official contacts:
 - Telegram: http://t.me/UNCLEMJbot
 - WhatsApp Channel: https://chat.whatsapp.com/Lx4CyAh9Q5zFA5z2S48vjO?s=cl&p=a&iam=2
 
+## Freehostia Chocolate deployment (current migration target)
+
+The repository now contains a PHP 8 / MySQL implementation for Freehostia Chocolate:
+- `api/index.php`: single PHP API controller for orders, customer sessions, OAuth, catalogue, admin, ads, Gemini and Paynow.
+- `database.sql`: MySQL schema and seed data for the 24 catalogue services.
+- `config.sample.php`: copy to `config.php`, then add private database and provider credentials.
+- `.htaccess`: Apache routes for `/api/*`, `/admin`, `/orders`, `/system`; protects the private config and SQL file.
+- `FREEHOSTIA-DEPLOY.md`: deployment procedure, DNS nameservers, Google OAuth callback and smoke tests.
+
+Upload the existing root HTML/SVG files plus `.htaccess`, `api/index.php`, `database.sql` (for import), and `config.php` (private configuration) to the domain's Freehostia document root. Do not upload the obsolete `functions/` or `migrations/` folders for the PHP host. The old files are retained in Git history for reference.
+
+Freehostia Chocolate publishes 250 MB disk, 6 GB monthly transfer and one MySQL database with 10 MB storage. The video is delivered from Cloudinary and is not stored on the hosting quota. Confirm PHP 8.x, PDO MySQL and Apache mod_rewrite in the hosting panel before launch.
+
+**The actual account-side deployment is not completed by a repository commit.** It requires creating the MySQL database in the Freehostia control panel, uploading the web files to the assigned document root, filling in `config.php` with the panel's exact database host/name/user/password, enabling HTTPS, and changing domain nameservers at the registrar. Do not put private secrets into Git or chat. See `FREEHOSTIA-DEPLOY.md` for the required values and safe order of operations.
+
 ## Project layout
 - `index.html`: existing customer storefront and application interface (preserved and connected to server APIs).
 - `functions/api/`: Cloudflare Pages Functions endpoints.
